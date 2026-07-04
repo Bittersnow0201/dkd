@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: lkd-client
+  datasource:
+    url: jdbc:h2:~/lkd
+    driver-class-name: org.h2.Driver
+    username: root
+    password: test
+  h2:
+    console:
+      path: /h2-console  #h2嵌入式数据库控制台
+      enabled: true
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+#emq 访问端口
+vm:
+  #当前设备编号
+  innerCode: A1000001
+  #发送消息主题
+  resultTopic: server/vms/result
+  #上报自检状态主题
+  statusTopic: server/vms/status
+#web 访问端口
+server:
+  port: 9093
+elegent:
+  ac:
+    type: mqtt
+    host: 192.168.200.128
+    port: 1883
+    clientId: 70122567fcc13e7615e7239812c20448
+    username: admin
+    password: public
