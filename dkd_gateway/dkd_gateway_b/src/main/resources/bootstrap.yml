@@ -39,3 +39,9 @@ spring:
         namespace: dev
 server:
   port: 9007
+
+elegent:
+  token:
+    header:
+      access:
+        accessName: access_token
