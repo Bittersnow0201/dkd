@@ -10,7 +10,8 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 @EnableFeignClients
 @EnableConfigurationProperties
 @SpringBootApplication
-public class GatewayBApplication{
+public class GatewayBApplication {
     public static void main(String[] args) {
+        SpringApplication.run(GatewayBApplication.class, args);
     }
 }

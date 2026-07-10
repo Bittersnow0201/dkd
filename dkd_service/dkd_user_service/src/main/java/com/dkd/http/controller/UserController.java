@@ -1,7 +1,9 @@
 package com.dkd.http.controller;
 
+import com.dkd.entity.UserEntity;
 import com.dkd.http.request.LoginReq;
 import com.dkd.http.response.LoginResp;
+import com.dkd.http.response.UserResp;
 import com.dkd.service.UserService;
 import com.google.code.kaptcha.impl.DefaultKaptcha;
 import lombok.RequiredArgsConstructor;
@@ -72,6 +74,22 @@ public class UserController {
     @GetMapping("/code/{mobile}")
     public void generateCode(@PathVariable String mobile){
         userService.sendCode(mobile);
+    }
+
+    /**
+     * 根据ID获取用户信息
+     * @param id
+     * @return
+     */
+    @GetMapping("/{id}")
+    public UserResp getUserById(@PathVariable Integer id) {
+        UserEntity entity = userService.getById(id);
+        if (entity == null) {return null;}
+        UserResp resp = new UserResp();
+        resp.setId(entity.getId());
+        resp.setUserName(entity.getUserName());
+        resp.setRegionId(entity.getRegionId());
+        return resp;
     }
 
 
