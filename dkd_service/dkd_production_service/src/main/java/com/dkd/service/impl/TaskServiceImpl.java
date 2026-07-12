@@ -172,6 +172,17 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
         return pager;
     }
 
+    @Override
+    public boolean cancel(String taskId) {
+        TaskEntity task = getById(taskId);
+
+        //TODO task.setTaskStatus();
+        boolean b = updateById(task);
+        return b;
+    }
+
+
+
     /**
      * 生成工单编号: TK + yyyyMMddHHmmss + 4位随机数
      */

@@ -1,8 +1,8 @@
 package com.dkd.service.impl;
 
 
-import cn.elegent.token.dto.ElegentUser;
-import cn.elegent.token.refresh.service.UserService;
+// TODO 后续恢复: import cn.elegent.token.dto.ElegentUser;
+// TODO 后续恢复: import cn.elegent.token.refresh.service.UserService;
 import com.dkd.config.constant.LoginType;
 import com.dkd.entity.UserEntity;
 import com.dkd.http.dto.UserDTO;
@@ -20,13 +20,13 @@ import java.util.Map;
  * @date: 2022/12/28 10:10
  */
 @Service
-public class UserDetailServiceImpl implements UserService {
+public class UserDetailServiceImpl {  // TODO 后续恢复: implements UserService
 
     @Autowired
     private com.dkd.service.UserService dkdUserService;
 
-    @Override
-    public ElegentUser getUserDetail(String id, Map params) {
+    //  TODO 后续恢复: @Override
+    public UserDTO getUserDetail(String id, Map params) {  // TODO 后续恢复: return type ElegentUser
         UserEntity userEntity = dkdUserService.getById(Integer.valueOf(id));
         UserDTO userDTO=new UserDTO();
         userDTO.setUserId(userEntity.getId()+"");

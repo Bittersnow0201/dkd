@@ -28,7 +28,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <skipTests>true</skipTests>
-        <lombok.version>1.18.30</lombok.version>
+        <lombok.version>1.18.18</lombok.version>
         <mybatis-plus.version>3.3.1</mybatis-plus.version>
         <zipkin.version>2.1.3.RELEASE</zipkin.version>
         <java-jwt.version>3.8.1</java-jwt.version>

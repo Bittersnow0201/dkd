@@ -1,7 +1,7 @@
 package com.dkd.service.impl;
 
-import cn.elegent.token.dto.RefreshDTO;
-import cn.elegent.token.refresh.service.TokenService;
+// TODO 后续恢复: import cn.elegent.token.dto.RefreshDTO;
+// TODO 后续恢复: import cn.elegent.token.refresh.service.TokenService;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.dkd.config.constant.LoginType;
@@ -32,8 +32,9 @@ import java.util.List;
 public class PartnerServiceImpl extends ServiceImpl<PartnerDao, PartnerEntity> implements PartnerService {
     private final RedisTemplate<String, String> redisTemplate;
 
-    @Autowired
-    private TokenService tokenService;
+    // TODO 后续恢复:
+//    @Autowired
+//    private TokenService tokenService;
 
     @Override
     public LoginResp login(LoginReq req) throws IOException {
@@ -70,12 +71,12 @@ public class PartnerServiceImpl extends ServiceImpl<PartnerDao, PartnerEntity> i
         //合作商
         roles.add(LoginType.LOGIN_PARTNER.getName());
         userDTO.setRoles(roles);
-        //生成token
-        RefreshDTO token = tokenService.createToken(userDTO);
-        resp.setToken(token.getAccessToken().getToken());
-        resp.setRefreshToken(token.getRefreshToken().getToken());
-        resp.setTokenLifeTime(token.getAccessToken().getLifespan());
-        resp.setRefreshLifeTime(token.getRefreshToken().getLifespan());
+        // TODO 后续恢复: 生成token（以下 tokenService 相关代码）
+//        RefreshDTO token = tokenService.createToken(userDTO);
+//        resp.setToken(token.getAccessToken().getToken());
+//        resp.setRefreshToken(token.getRefreshToken().getToken());
+//        resp.setTokenLifeTime(token.getAccessToken().getLifespan());
+//        resp.setRefreshLifeTime(token.getRefreshToken().getLifespan());
         return resp;
     }
 }

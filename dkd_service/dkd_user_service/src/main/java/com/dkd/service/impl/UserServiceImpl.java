@@ -1,7 +1,7 @@
 package com.dkd.service.impl;
 
-import cn.elegent.token.dto.RefreshDTO;
-import cn.elegent.token.refresh.service.TokenService;
+// TODO 后续恢复: import cn.elegent.token.dto.RefreshDTO;
+// TODO 后续恢复: import cn.elegent.token.refresh.service.TokenService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -37,8 +37,9 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
     @Autowired
     private RedisTemplate<String, String> redisTemplate;
 
-    @Autowired
-    private TokenService tokenService;
+//    TODO 后续恢复:
+//    @Autowired
+//    private TokenService tokenService;
 
     @Autowired
     private PartnerService partnerService;
@@ -179,16 +180,12 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
         roles.add(loginType.getName());
 
         userDTO.setRoles(roles);
-        //用户登录成功之后颁发token
-        RefreshDTO token = tokenService.createToken(userDTO);
-        //将访问token设置到响应中
-        resp.setToken(token.getAccessToken().getToken());
-        //将刷新token设置到响应中
-        resp.setRefreshToken(token.getRefreshToken().getToken());
-        //将访问token存活时间设置到响应中
-        resp.setTokenLifeTime(token.getAccessToken().getLifespan());
-        //将刷新token存活时间设置到响应中
-        resp.setRefreshLifeTime(token.getRefreshToken().getLifespan());
+        // TODO 后续恢复: 用户登录成功之后颁发token（以下 tokenService 相关代码）
+//        RefreshDTO token = tokenService.createToken(userDTO);
+//        resp.setToken(token.getAccessToken().getToken());
+//        resp.setRefreshToken(token.getRefreshToken().getToken());
+//        resp.setTokenLifeTime(token.getAccessToken().getLifespan());
+//        resp.setRefreshLifeTime(token.getRefreshToken().getLifespan());
         return resp;
     }
 
