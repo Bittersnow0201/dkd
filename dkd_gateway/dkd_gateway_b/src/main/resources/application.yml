@@ -1,0 +1,17 @@
+spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lowerCaseServiceId: true
+
+elegent:
+  token:
+    header:
+      access:
+        accessName: access_token
+    ignore:
+      urls: /oauth/,/user-service/user/imageCode/,/user-service/user/login,/user-service/code/,/user-service/partner/login,/user-service/role/
+    verify:
+      secret: abcdefghijklmnop
