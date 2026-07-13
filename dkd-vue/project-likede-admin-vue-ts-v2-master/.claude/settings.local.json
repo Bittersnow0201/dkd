@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s \"http://192.168.200.128:8848/nacos/v1/cs/configs?dataId=common.yml&group=DKD&tenant=dev\")",
+      "Bash(curl -s \"http://192.168.200.128:8848/nacos/v1/cs/configs?dataId=task-service.yml&group=DKD&tenant=dev\")",
+      "Bash(curl -s \"http://192.168.200.128:8848/nacos/v1/cs/configs?dataId=task-service.properties&group=DKD&tenant=dev\")",
+      "Bash(curl -s \"http://192.168.200.128:8848/nacos/v1/cs/configs?dataId=task-service.yml&group=DKD_GROUP&tenant=dev\")",
+      "Bash(curl -s \"http://192.168.200.128:8848/nacos/v1/cs/configs?dataId=nacos-config.yml&group=DKD&tenant=dev\")",
+      "Bash(curl *)",
+      "Bash(mysql -h 192.168.200.128 -u root -p'root' -e \"SHOW DATABASES;\")",
+      "Bash(mysql *)",
+      "Bash(mvn compile *)",
+      "Bash(java -version)",
+      "Bash(mvn --version)",
+      "Bash(MAVEN_OPTS=\"--add-opens jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED\" mvn compile -pl dkd_production_service -am -q)",
+      "Bash(MAVEN_OPTS=\"--add-opens jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED\" mvn compile -pl dkd_production_service -am -q)",
+      "Bash(MAVEN_OPTS=\"--add-opens jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.jvm=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED\" mvn compile -pl dkd_production_service -am -q)",
+      "Bash(MAVEN_OPTS=\"--add-exports jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED --add-exports jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED --add-exports jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-exports jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED --add-exports jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED --add-exports jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED --add-exports jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports jdk.compiler/com.sun.tools.javac.jvm=ALL-UNNAMED --add-exports jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED --add-exports jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.jvm=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED --add-opens jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED\" mvn compile -pl dkd_production_service -am -q)",
+      "Bash(mvn *)",
+      "Bash(jar tf *)",
+      "Bash(javap -classpath elegent-token-manager-1.0.0.jar cn.elegent.token.refresh.service.UserService)",
+      "Bash(javap -classpath elegent-token-manager-1.0.0.jar cn.elegent.token.dto.ElegentUser)",
+      "Bash(redis-cli -h 192.168.200.128 -p 6379 AUTH 123456)",
+      "Bash(redis-cli -h 192.168.200.128 -p 6379 CONFIG GET requirepass)",
+      "Bash(redis-cli *)"
+    ]
+  }
+}

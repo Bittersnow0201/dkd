@@ -176,12 +176,44 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
     public boolean cancel(String taskId) {
         TaskEntity task = getById(taskId);
 
-        //TODO task.setTaskStatus();
-        boolean b = updateById(task);
-        return b;
+        task.setTaskStatus(TaskStatus.TASK_STATUS_CANCEL);
+        return updateById(task);
     }
 
 
+
+    @Override
+    public TaskVO taskInfo(Long taskId) {
+        TaskEntity task = getById(taskId);
+        if (task == null) {
+            return null;
+        }
+        TaskVO vo = new TaskVO();
+        vo.setTaskId(task.getTaskId());
+        vo.setTaskCode(task.getTaskCode());
+        vo.setTaskStatus(task.getTaskStatus());
+        vo.setInnerCode(task.getInnerCode());
+        vo.setCreateType(task.getCreateType());
+        vo.setAddr(task.getAddr());
+        vo.setAssignorId(task.getAssignorId());
+        vo.setUserName(task.getUserName());
+        vo.setDesc(task.getDesc());
+        vo.setRegionId(task.getRegionId());
+        vo.setCreateTime(task.getCreateTime());
+        vo.setUpdateTime(task.getUpdateTime());
+
+        // 设置工单类型信息
+        TaskTypeEntity typeEntity = taskTypeDao.selectById(task.getProductTypeId());
+        if (typeEntity != null) {
+            TaskTypeVO typeVO = new TaskTypeVO();
+            typeVO.setTypeId(typeEntity.getTypeId());
+            typeVO.setTypeName(typeEntity.getTypeName());
+            typeVO.setType(typeEntity.getType());
+            vo.setTaskType(typeVO);
+        }
+
+        return vo;
+    }
 
     /**
      * 生成工单编号: TK + yyyyMMddHHmmss + 4位随机数

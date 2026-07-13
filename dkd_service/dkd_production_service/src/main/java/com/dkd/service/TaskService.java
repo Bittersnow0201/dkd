@@ -25,4 +25,10 @@ public interface TaskService extends IService<TaskEntity> {
 
     boolean cancel(String taskId);
 
+    /**
+     * 获取工单详情
+     * @param taskId
+     * @return
+     */
+    TaskVO taskInfo(Long taskId);
 }

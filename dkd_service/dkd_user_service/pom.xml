@@ -39,13 +39,13 @@
             <version>RELEASE</version>
             <scope>test</scope>
         </dependency>
-        <!--  TODO 后续恢复: elegent-token-manager 依赖
+
         <dependency>
             <groupId>cn.elegent</groupId>
             <artifactId>elegent-token-manager</artifactId>
             <version>1.0.0</version>
         </dependency>
-        -->
+
     </dependencies>
     <build>
         <plugins>

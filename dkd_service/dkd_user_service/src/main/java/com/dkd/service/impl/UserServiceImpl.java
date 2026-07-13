@@ -1,7 +1,7 @@
 package com.dkd.service.impl;
 
-// TODO 后续恢复: import cn.elegent.token.dto.RefreshDTO;
-// TODO 后续恢复: import cn.elegent.token.refresh.service.TokenService;
+import cn.elegent.token.dto.RefreshDTO;
+import cn.elegent.token.refresh.service.TokenService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -37,9 +37,8 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
     @Autowired
     private RedisTemplate<String, String> redisTemplate;
 
-//    TODO 后续恢复:
-//    @Autowired
-//    private TokenService tokenService;
+    @Autowired
+    private TokenService tokenService;
 
     @Autowired
     private PartnerService partnerService;
@@ -133,7 +132,7 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
     private LoginResp adminLogin(LoginReq req) throws IOException {
         LoginResp resp = new LoginResp();
         resp.setSuccess(false);
-        //从Redis中获取图片验证码字符串(生成验证码的时候存入)
+        //从Redis中获取图片验证码字符串 生成验证码的时候存入
         String code = redisTemplate.boundValueOps(req.getClientToken()).get();
         if (Strings.isNullOrEmpty(code)) {
             resp.setMsg("验证码错误");
@@ -180,12 +179,12 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
         roles.add(loginType.getName());
 
         userDTO.setRoles(roles);
-        // TODO 后续恢复: 用户登录成功之后颁发token（以下 tokenService 相关代码）
-//        RefreshDTO token = tokenService.createToken(userDTO);
-//        resp.setToken(token.getAccessToken().getToken());
-//        resp.setRefreshToken(token.getRefreshToken().getToken());
-//        resp.setTokenLifeTime(token.getAccessToken().getLifespan());
-//        resp.setRefreshLifeTime(token.getRefreshToken().getLifespan());
+        // 用户登录成功之后颁发token
+        RefreshDTO token = tokenService.createToken(userDTO);
+        resp.setToken(token.getAccessToken().getToken());
+        resp.setRefreshToken(token.getRefreshToken().getToken());
+        resp.setTokenLifeTime(token.getAccessToken().getLifespan());
+        resp.setRefreshLifeTime(token.getRefreshToken().getLifespan());
         return resp;
     }
 

@@ -5,6 +5,7 @@ import com.dkd.entity.TaskEntity;
 import com.dkd.entity.TaskStatusEntity;
 import com.dkd.http.request.CreateTaskReq;
 import com.dkd.http.request.TaskSearchRequest;
+import com.dkd.service.JobService;
 import com.dkd.service.TaskService;
 import com.dkd.service.TaskStatusService;
 import com.dkd.vo.Pager;
@@ -14,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/task")
@@ -23,6 +25,7 @@ public class TaskController {
 
     private final TaskService taskService;
     private final TaskStatusService taskStatusService;
+    private final JobService jobService;
 
     /**
      * 创建工单
@@ -55,25 +58,23 @@ public class TaskController {
      * 获取工单详情
      */
     @GetMapping("/taskInfo/{taskId}")
-    public TaskEntity taskInfo(@PathVariable String taskId) {
-        //TODO 创建详情service 查询
-        return taskService.taskInfo(taskId);
+    public TaskVO taskInfo(@PathVariable String taskId) {
+        return taskService.taskInfo(Long.valueOf(taskId));
     }
+
     /**
      * 获取补货预警值
      */
     @GetMapping("/supplyAlertValue")
     public Integer supplyAlertValue() {
-        //TODO 创建预警service 查询
-        return null;
+        return jobService.getAlertValue();
     }
     /**
      * 设置自动补货工单阈值
      */
     @PostMapping("/autoSupplyConfig")
-    public boolean autoSupplyConfig() {
-        //TODO 创建预警service 修改预警值
-        return true;
+    public boolean autoSupplyConfig(@RequestBody Map<String, Integer> config) {
+        return jobService.updateAlertValue(config.get("alertValue"));
     }
 
 
