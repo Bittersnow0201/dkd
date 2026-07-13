@@ -2,11 +2,11 @@
   <div class="success-fail">
     <el-dialog :visible.sync="dialogChangeShow" :before-close="closeChangeDialog" :close-on-click-modal="false" :show-close="false" width="435px" height="250px" top="40vh" :modal-append-to-body="false">
       <div style="width:100%;text-align:center;">
-        <img v-if="infoTitle === '??'" src="@/assets/Common/success.png" alt="??" />
-        <img v-if="infoTitle === '??'" src="@/assets/Common/fail.png" alt="??" />
+        <img v-if="infoTitle === '成功'" src="@/assets/Common/success.png" alt="成功" />
+        <img v-if="infoTitle === '失败'" src="@/assets/Common/fail.png" alt="失败" />
       </div>
       <slot></slot>
-      <p><span>{{ timeOut }}</span>s???????</p>
+      <p><span>{{ timeOut }}</span>s后自动返回首页</p>
     </el-dialog>
   </div>
 </template>

@@ -231,7 +231,6 @@ export default class HomeCard extends Vue {
       box-shadow: 0px 3px 24px 0px rgba(0,0,0,0.15);
     }
 
-
     ::v-deep .iconfont {
       color: #fff;
     }

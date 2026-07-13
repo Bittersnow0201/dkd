@@ -132,7 +132,7 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
     private LoginResp adminLogin(LoginReq req) throws IOException {
         LoginResp resp = new LoginResp();
         resp.setSuccess(false);
-        //从Redis中获取图片验证码字符串(生成验证码的时候存入)
+        //从Redis中获取图片验证码字符串 生成验证码的时候存入
         String code = redisTemplate.boundValueOps(req.getClientToken()).get();
         if (Strings.isNullOrEmpty(code)) {
             resp.setMsg("验证码错误");
@@ -179,15 +179,11 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
         roles.add(loginType.getName());
 
         userDTO.setRoles(roles);
-        //用户登录成功之后颁发token
+        // 用户登录成功之后颁发token
         RefreshDTO token = tokenService.createToken(userDTO);
-        //将访问token设置到响应中
         resp.setToken(token.getAccessToken().getToken());
-        //将刷新token设置到响应中
         resp.setRefreshToken(token.getRefreshToken().getToken());
-        //将访问token存活时间设置到响应中
         resp.setTokenLifeTime(token.getAccessToken().getLifespan());
-        //将刷新token存活时间设置到响应中
         resp.setRefreshLifeTime(token.getRefreshToken().getLifespan());
         return resp;
     }

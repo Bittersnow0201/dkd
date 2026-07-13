@@ -171,7 +171,6 @@ export default class TitleIndex extends Vue {
       color: #bec7e7;
     }
 
-
     ::v-deep .el-date-editor .el-range__icon {
       margin-left: 5px;
     }

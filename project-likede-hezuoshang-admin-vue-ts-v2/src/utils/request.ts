@@ -127,7 +127,6 @@ export const getListAndParams = (url: string, params = {}) => {
   })
 }
 
-
 export const getByBlob = (url: string, params = {}) => {
   return instance({
     method: 'get',
@@ -139,7 +138,6 @@ export const getByBlob = (url: string, params = {}) => {
     responseType: 'blob'
   })
 }
-
 
 export const putListAndParams = (url: string, params = {}) => {
   return instance({

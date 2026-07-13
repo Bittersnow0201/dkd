@@ -23,7 +23,7 @@
             </el-dropdown-item>
           <el-dropdown-item @click.native="logoutFn">
             <i class="iconfont icontuichu2x" style="color:rgba(255,87,87,1);"></i>
-            退出登�?
+            退出登录
             </el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>
@@ -32,12 +32,12 @@
     <ChangePassword :dialogShowPass="dialogShowPass" @closeDialogPass="closeDialogPass" :title="diaTilePass" />
     <!-- 修改个人信息弹框 -->
     <UpdatePersonInfo :dialogShowUpdate="dialogShowUpdate" @closeDialogUpdate="closeDialogUpdate" :title="diaTileUpdate" :dialogData="diaFormData" />
-    <!-- 退出动�?-->
+    <!-- 退出动作 -->
     <el-dialog :visible.sync="centerDialogVisible" width="322px" center :show-close="false" top="40vh" :modal-append-to-body="false" class="dia-logout">
-      <span class="diaLog-span" style="text-align:center;">确认退出系�?</span>
+      <span class="diaLog-span" style="text-align:center;">确认退出系统?</span>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="logoutDia" class="pass-btn-c">? ?</el-button>
-        <el-button type="primary" @click="clearToken" class="pass-btn-s">? ?</el-button>
+        <el-button @click="logoutDia" class="pass-btn-c">取 消</el-button>
+        <el-button type="primary" @click="clearToken" class="pass-btn-s">确 定</el-button>
       </span>
     </el-dialog>
   </div>
@@ -126,12 +126,12 @@ export default class Logout extends Vue {
   closeDialogUpdate () {
     this.dialogShowUpdate = false
   }
-  // 退出系�?
+  // 退出系统
   logoutFn () {
     this.centerDialogVisible = true
   }
 
-  // 退出动�?
+  // 退出动作
   logoutDia () {
     this.centerDialogVisible = false
 	}
@@ -191,7 +191,7 @@ export default class Logout extends Vue {
       }
     }
 
-    // 退出系统部�?
+    // 退出系统部分
     ::v-deep .el-dialog {
       background: #2c315d;
       box-shadow: 0px 6px 16px 0px rgba(0,0,0,0.32), 0px 3px 6px -4px rgba(0,0,0,0.48);
@@ -202,7 +202,6 @@ export default class Logout extends Vue {
       font-weight: 600;
       color: #e3e6ff;
       line-height: 22px;
-      
     }
 
     ::v-deep .el-dialog__body {
@@ -241,6 +240,5 @@ export default class Logout extends Vue {
       border: none;
       margin-bottom: 20px;
     }
-
   }
 </style>

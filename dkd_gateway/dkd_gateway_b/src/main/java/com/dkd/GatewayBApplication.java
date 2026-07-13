@@ -13,6 +13,6 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 @SpringBootApplication(exclude = {DataSourceAutoConfiguration.class})
 public class GatewayBApplication{
     public static void main(String[] args) {
-        SpringApplication.run( GatewayBApplication.class, args);
+        SpringApplication.run(GatewayBApplication.class, args);
     }
 }

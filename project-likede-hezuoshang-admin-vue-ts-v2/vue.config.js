@@ -30,7 +30,6 @@ module.exports = {
       obj.vue = 'Vue'
       obj['element-ui'] = 'ELEMENT'
     }
-    config
-    .externals(obj)
+    config.externals(obj)
   }
 }

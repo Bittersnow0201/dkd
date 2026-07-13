@@ -106,9 +106,9 @@ export default class ChangePassword extends Vue {
             if (value === '') {
               callback(new Error('请再次输入密码'))
             } else if (value !== this.diaFormData.newPassword) {
-              callback(new Error('两次输入密码不一致'))
+              callback(new Error('两次输入密码不一致!'))
             } else if (value === this.diaFormData.password) {
-              callback(new Error('新密码与旧密码不能一致'))
+              callback(new Error('新密码与旧密码不能一致!'))
             } else {
               callback()
             }
@@ -140,38 +140,18 @@ export default class ChangePassword extends Vue {
             this.infoTitle = '成功'
             // 关闭弹框
             this.$emit('closeDialogPass')
-            // 调用定时器弹�?
-            // 更新token退出登�?
+            // 调用定时器弹框
+            // 更新token退出登录
             this.resetForm()
             this.dialogChangeShow = true
           } else {
             this.$message.error(res)
           }
         })
-        // putListAndParams(`${baseUrl}/user-service/partner/updatePwd/${this.getUserInfo.userId}`, params).then((res: any) => {
-        //   // const msg = ''
-        //   if (res && res === true) {
-        //     this.infoTitle = '成功'
-        //     // msg = '修改密码成功'
-        //     // 关闭弹框
-        //     this.$emit('closeDialogPass')
-        //     // 调用定时器弹�?
-        //     // 更新token退出登�?
-        //     this.resetForm()
-        //     this.dialogChangeShow = true
-        //     // this.$message.success(msg)
-        //     // this.$store.commit('updateToken')
-        //     // this.$store.commit('updateUserInfo')
-        //     // Cookies.remove('setUserInfo')
-        //     // Cookies.remove('creditechToken')
-        //   } else {
-        //     this.$message.error(res)
-        //   }
-        // })
       }
     })
   }
-  // 定时器关�?
+  // 定时器关闭
   closeChangeDialog () {
     this.dialogChangeShow = false
   }
@@ -243,5 +223,4 @@ export default class ChangePassword extends Vue {
     margin-bottom: 20px;
   }
 }
-  
 </style>

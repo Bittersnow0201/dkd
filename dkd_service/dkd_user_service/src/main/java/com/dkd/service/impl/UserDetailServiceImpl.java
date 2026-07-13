@@ -1,6 +1,5 @@
 package com.dkd.service.impl;
 
-
 import cn.elegent.token.dto.ElegentUser;
 import cn.elegent.token.refresh.service.UserService;
 import com.dkd.config.constant.LoginType;
@@ -25,7 +24,7 @@ public class UserDetailServiceImpl implements UserService {
     @Autowired
     private com.dkd.service.UserService dkdUserService;
 
-    @Override
+ @Override
     public ElegentUser getUserDetail(String id, Map params) {
         UserEntity userEntity = dkdUserService.getById(Integer.valueOf(id));
         UserDTO userDTO=new UserDTO();

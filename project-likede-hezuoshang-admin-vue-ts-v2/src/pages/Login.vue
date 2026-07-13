@@ -6,17 +6,20 @@
       </div>
       <div class="ms-logo"></div>
       <div class="ms-login">
+        <!-- 登录框 -->
         <div class="login-frame">
+          <!-- logo分离出来 -->
           <div class="logo">
-            <LogoTitle title="?????" />
+            <LogoTitle title="合作商后台" />
           </div>
+          <!-- 密码框 -->
           <m-form :formData="ruleForm" :columns="formColumns" ref="ruleForm" size="medium">
             <div slot="code" class="login-img">
-              <el-input :maxlength="4" class="img-input" v-model="ruleForm.code" placeholder="??????" prefix-icon="iconfont iconxingzhuang2x1" :offset="1" @keyup.enter.native="submitForm"></el-input>
-              <img @click="getNewLoginImg" :src="showloginImg" alt="???" />
+              <el-input :maxlength="4" class="img-input" v-model="ruleForm.code" placeholder="请输入验证码" prefix-icon="iconfont iconxingzhuang2x1" :offset="1" @keyup.enter.native="submitForm"></el-input>
+              <img @click="getNewLoginImg" :src="showloginImg" alt="验证码" />
             </div>
           </m-form>
-          <el-button slot="btn" class="login-btn" size="medium" type="danger" @click="submitForm">?<span style="margin-left:10px;">?</span></el-button>
+          <el-button slot="btn" class="login-btn" size="medium" type="danger" @click="submitForm">登<span style="margin-left:10px;">录</span></el-button>
         </div>
       </div>
     </div>
@@ -26,6 +29,7 @@
 <script lang="tsx">
 import { Component, Vue } from 'vue-property-decorator'
 import LogoTitle from '@/components/layout/LogoTitle.vue'
+import { baseUrl } from '@/config.json'
 import { randomWord } from '@/utils/formValidate'
 
 @Component({
@@ -57,22 +61,16 @@ export default class Login extends Vue {
         labelWidth: '2px',
         span: 22,
         offset: 1,
-        placeholder: '?????',
+        placeholder: '请输入账号',
         prefixIcon: 'iconfont iconshouji2x',
         rules: {
           required: true,
           trigger: 'blur',
           validator: (rule: unknown, value: string, callback: Function) => {
             if (value === '' || value === null) {
-              callback(new Error('??????'))
+              callback(new Error('账号不能为空'))
             } else {
               callback()
-              // const reg = /^[1][3,4,5,7,8][0-9]{9}$/
-              // if (!reg.test(value)) {
-              //   callback(new Error('??????????))
-              // } else {
-              //   callback()
-              // }
             }
           }
         }
@@ -84,12 +82,12 @@ export default class Login extends Vue {
         labelWidth: '2px',
         span: 22,
         offset: 1,
-        placeholder: '?????',
+        placeholder: '请输入密码',
         prefixIcon: 'iconfont iconmima2x',
         showPassword: true,
         rules: {
           required: true,
-          message: '?????',
+          message: '请输入密码',
           trigger: 'blur'
         }
       },
@@ -99,10 +97,10 @@ export default class Login extends Vue {
         span: 22,
         offset: 1,
         prefixIcon: 'iconfont iconxingzhuang2x1',
-        placeholder: '??????',
+        placeholder: '请输入验证码',
         rules: {
           required: true,
-          message: '??????',
+          message: '请输入验证码',
           trigger: 'blur'
         }
       }
@@ -192,8 +190,6 @@ export default class Login extends Vue {
             img {
               cursor: pointer;
               width: 95px;
-              // height:48px;
-              // border: 1px solid #727cad;
             }
           }
           .login-btn {
@@ -203,24 +199,21 @@ export default class Login extends Vue {
       }
     }
 
-    // ??el-input
+    // 重绘el-input
     ::v-deep .el-input--medium .el-input__inner {
 			height: 50px;
 			line-height: 50px;
 		}
-
-    // ??el-input????
+    // 去除el-input的圆角
     ::v-deep .el-input__inner {
       border-radius: 0px;
     }
-
-    // ??el-input?placeholder??
+    // 修改el-input的placeholder颜色
     ::v-deep .el-input__inner::placeholder {
       color: #727cad;
-      // placeholder???????
+      // placeholder往右便宜4像素
       padding-left: 4px;
     }
-
 		::v-deep .el-button {
 			width: 91.5%;
 			border-radius: 2px;
@@ -229,18 +222,15 @@ export default class Login extends Vue {
 			font-size: 18px;
 			background: linear-gradient(145deg,#ff9090 8%, #ff5757 88%);
 		}
-
 		::v-deep .el-input--medium .el-input__icon {
 			line-height: 50px;
 		}
-
     ::v-deep .el-input__inner {
       background: #2c3260;
       border: 1px solid #727cad;
     }
-
-    // ??el-input??????
-    ::v-deep.el-input__icon {
+    // 更改el-input中图标大小
+    ::v-deep .el-input__icon {
       font-size: 20px !important;
     }
   }

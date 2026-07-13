@@ -9,10 +9,10 @@
     </div>
     <div :class="{ 'clce-box': this.type !== '首页' }">
       <div class="data-list" v-if="cardLiStData.length > 0">
-        <!-- ????img???????? 2021-01-08 -->
+        <!-- 后添加的img背景图片细节得很 2021-01-08 -->
         <img v-if="type !== '首页'" src="@/assets/Index/title.png" alt="" />
         <div class="card-item" v-for="(item, index) in cardLiStData" :key="index">
-          <!-- card????-->
+          <!-- card上部分 -->
           <div class="item-top">
             <div class="date">
               <p>
@@ -26,7 +26,7 @@
             </p>
             </div>
           </div>
-          <!-- card????-->
+          <!-- card下部分 -->
           <div class="item-bottom">
             <div class="item-bottom-left">
               <div class="item">
@@ -45,7 +45,7 @@
         </div>
         <div class="pick"></div>
       </div>
-      <!-- ?????? -->
+      <!-- 暂无数据处理 -->
       <div v-else class="no-data">
         <div>
           <img src="@/assets/Index/no-data.png" alt="" />
@@ -57,7 +57,7 @@
     <!-- 分页 -->
     <div class="paging" v-if="type !== '首页' && cardLiStData.length > 0">
       <div class="paging-total">
-        <p>共{{ pageInfo.total }}条记录<span class="total-num"></span> 第{{ pageInfo.current }}/{{ Math.ceil(pageInfo.total / pageInfo.size) }} 页</p>
+        <p>共{{ pageInfo.total }}条记录<span class="total-num"></span> 第 {{ pageInfo.current }}/{{ Math.ceil(pageInfo.total / pageInfo.size) }} 页</p>
       </div>
       <div class="paging-page">
         <el-button class="prve" @click="goPrve" :disabled="pageInfo.current === 1" :class="{ 'disBtn': pageInfo.current === 1  }">上一页</el-button>
@@ -101,15 +101,15 @@ export default class HomeTableList extends Vue {
   get formColumns () {
     return [
       {
-        label: '????:',
+        label: '点位名称:',
         prop: 'nodeName',
-        placeholder: '???',
+        placeholder: '请输入',
         el: 'input',
         labelWidth: '80px',
         span: 6
       },
       {
-        label: '????:',
+        label: '选择日期:',
         prop: 'dateArr',
         el: 'date-picker',
         span: 6,
@@ -119,8 +119,7 @@ export default class HomeTableList extends Vue {
         type: 'daterange',
         pickerOptions: {
           disabledDate(time: Date) {
-            // return time.getTime() > Date.now()
-            // ?????????????
+            // 限定只能选择一年内的时间
             const curDate = (new Date()).getTime()
             const three = 360 * 24 * 3600 * 1000
             const threeMonths = curDate - three
@@ -130,7 +129,7 @@ export default class HomeTableList extends Vue {
         rules: {
           required: true,
           trigger: 'change',
-          message: '?????'
+          message: '请选择日期'
         }
       },
       {
@@ -138,7 +137,7 @@ export default class HomeTableList extends Vue {
         span: 6,
         // render: () => {
         //   return <div>
-        //     <el-button type="danger" icon="el-icon-search" style="width: 89px;height: 40px;font-size: 14px;border-radius: 0;background: linear-gradient(145deg,#ff9090 8%, #ff5757 88%);margin-left:40px;border: none;" onClick={ this.getList }>??</el-button>
+        //     <el-button type="danger" icon="el-icon-search" style="width: 89px;height: 40px;font-size: 14px;border-radius: 0;background: linear-gradient(145deg,#ff9090 8%, #ff5757 88%);margin-left:40px;border: none;" onClick={ this.getList }>查询</el-button>
         //   </div>
         // }
       },
@@ -148,7 +147,7 @@ export default class HomeTableList extends Vue {
         labelPosition: 'right',
         render: () => {
           return <div style="text-align:right;margin-right:40px;">
-            <el-button style="width: 90px;height: 40px;font-size: 14px;border-radius: 0;background: linear-gradient(145deg,rgba(140,140,169,1), rgba(36,39,75,1));margin-left:40px;border: none;color:#fff;" onClick={ this.exportReportList }>????</el-button>
+            <el-button style="width: 90px;height: 40px;font-size: 14px;border-radius: 0;background: linear-gradient(145deg,rgba(140,140,169,1), rgba(36,39,75,1));margin-left:40px;border: none;color:#fff;" onClick={ this.exportReportList }>数据导出</el-button>
           </div>
         }
       }
@@ -182,8 +181,8 @@ export default class HomeTableList extends Vue {
   }
 
   getList (opt?: string) {
-    // ??????????
-    if (this.type === '??') {
+    // 首页展示列表的接口
+    if (this.type === '首页') {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       getRepostTop12Collect(this.getUserInfo.userId).then((res: any) => {
         if (res && res !== null) {
@@ -191,11 +190,11 @@ export default class HomeTableList extends Vue {
         }
       })
     } else {
-      // ????????????
+      // 首页跳转过来列表页的接口
       this.$refs.mform.validate().then((value: boolean) => {
         if (value) {
           const params = {
-            pageIndex: opt === '??' ? '1' : this.pageInfo.current,
+            pageIndex: opt === '查询' ? '1' : this.pageInfo.current,
             pageSize: this.pageInfo.size,
             start: this.formData.dateArr ? this.formData.dateArr[0] : null,
             end: this.formData.dateArr ? this.formData.dateArr[1] : null,
@@ -229,7 +228,7 @@ export default class HomeTableList extends Vue {
           if (res && res !== null) {
             const blob = new Blob([res], { type: 'application/vnd.ms-excel' })
             const elink = document.createElement('a')
-            // elink.download = '??????.xls'
+            // elink.download = '对账管理报表.xls'
             elink.download = 'bill.xls'
             elink.style.display = 'none'
             elink.href = URL.createObjectURL(blob)
@@ -266,16 +265,16 @@ export default class HomeTableList extends Vue {
     .clce-box {
       min-height: calc(70vh - 0px);
     }
-    // card??
+    // card部分
     .data-list {
       position: relative;
-      // ????????
+      // 拉开与检索框距离
       margin-top: 8px;
       display: flex;
       flex-direction: row;
       flex-wrap: wrap;
       justify-content: space-between;
-      // ???????????????
+      // 解决一个小的背景图片展示问题
       // padding: 17px;
       
       img {
@@ -519,12 +518,11 @@ export default class HomeTableList extends Vue {
       }
     }
 
-
     ::v-deep .el-form-item__label {
       text-align: left;
       color: #e3e6ff;
     }
-    // ??label??
+    // 改变label行高
     ::v-deep .el-form-item--small .el-form-item__content, ::v-deep .el-form-item--small .el-form-item__label {
       line-height: 40px !important;
     }
@@ -543,17 +541,17 @@ export default class HomeTableList extends Vue {
       // background: #2c3260;
       background: #313867;
     }
-    // ??????????
+    // 改变日期选择器行高
     ::v-deep .el-range-editor--small.el-input__inner {
       height: 40px;
     }
 
-    // ??????????????
+    // 日期选择器禁用部分背景色设置
     .el-date-table td.disabled div {
       // background-color: red;
     }
 
-    // ??
+    // 分页
     .paging {
       display: flex;
       margin-top: 10px;
@@ -600,7 +598,7 @@ export default class HomeTableList extends Vue {
       }
     }
 
-    // ????????????
+    // 日期选择器中间横线颜色
     ::v-deep .el-range-editor--small .el-range-separator {
       line-height: 32px;
       color: #bec7e7;
