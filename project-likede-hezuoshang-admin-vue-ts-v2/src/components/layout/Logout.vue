@@ -202,7 +202,6 @@ export default class Logout extends Vue {
       font-weight: 600;
       color: #e3e6ff;
       line-height: 22px;
-      
     }
 
     ::v-deep .el-dialog__body {
@@ -241,6 +240,5 @@ export default class Logout extends Vue {
       border: none;
       margin-bottom: 20px;
     }
-
   }
 </style>

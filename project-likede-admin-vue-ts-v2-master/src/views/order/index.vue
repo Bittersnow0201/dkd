@@ -115,6 +115,15 @@
                 查看详情
               </template>
             </primary-text-button>
+            <primary-text-button
+              v-if="scope.row.status === 1 || scope.row.status === 3"
+              style="margin-left: 10px;"
+              @handleClick="handleRefund(scope.row)"
+            >
+              <template v-slot>
+                退款
+              </template>
+            </primary-text-button>
           </template>
         </el-table-column>
       </el-table>
@@ -139,7 +148,8 @@ import Pagination from '@/components/pagination/index.vue'
 import PrimaryButton2 from '@/components/buttons/primary-button2.vue'
 import PrimaryTextButton from '@/components/buttons/primary-text-button.vue'
 import OrderDetailDialog from './components/order-detail-dialog.vue'
-import { defaultOrder, defaultOrderPageModelView, ORDER_STATUS, searchOrder } from '@/api/orders'
+// 合并两边全部接口导入：同时包含refundOrder、defaultOrder
+import { defaultOrder, defaultOrderPageModelView, ORDER_STATUS, refundOrder, searchOrder } from '@/api/orders'
 import { defaultPage, Page } from '@/entity/page'
 import { Order, OrderPageModelView } from '@/entity/order'
 
@@ -160,6 +170,7 @@ export default class extends Vue {
   private orderStatus = ORDER_STATUS
 
   private detailDialogVisible = false
+  // 保留目标分支order对象（传给弹窗prop）
   private order: Order = { ...defaultOrder }
 
   created() {
@@ -191,9 +202,28 @@ export default class extends Vue {
     this.resetPageIndex()
   }
 
+  // 使用目标分支传整行对象的方法
   private openOrderDetailDialog(order: Order) {
     this.order = order
     this.detailDialogVisible = true
+  }
+
+  // 完整保留dev分支退款逻辑、refund接口
+  private handleRefund(order: Order) {
+    this.$prompt('请输入退款原因', '订单退款', {
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      inputPattern: /^[\s\S]{1,200}$/,
+      inputErrorMessage: '退款原因长度不能超过200字'
+    }).then(async({ value }: any) => {
+      await refundOrder(order.orderNo, value)
+      this.$message.success('退款成功')
+      await this.searchOrder()
+    }).catch((err: any) => {
+      if (err !== 'cancel') {
+        this.$message.error((err.response && err.response.data) || err.message || '退款失败')
+      }
+    })
   }
 }
 </script>

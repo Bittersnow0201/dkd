@@ -3,7 +3,9 @@ package com.dkd.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.dkd.entity.PartnerEntity;
 import com.dkd.http.request.LoginReq;
+import com.dkd.http.request.PartnerUpdatePwdReq;
 import com.dkd.http.response.LoginResp;
+import com.dkd.vo.PartnerVO;
 
 import java.io.IOException;
 
@@ -19,4 +21,35 @@ public interface PartnerService extends IService<PartnerEntity> {
      */
     LoginResp login(LoginReq req) throws IOException;
 
+    //update-begin---author:admin ---date:20260710  for：【帝可得】合作商PC端-修改密码+信息管理功能-----------
+    /**
+     * 修改密码
+     * @param id 合作商ID
+     * @param req 旧密码+新密码
+     * @return
+     */
+    Boolean updatePwd(Integer id, PartnerUpdatePwdReq req);
+
+    /**
+     * 根据ID获取合作商详情
+     * @param id 合作商ID
+     * @return
+     */
+    PartnerVO getPartnerById(Integer id);
+
+    /**
+     * 更新合作商信息
+     * @param id 合作商ID
+     * @param partner 合作商信息
+     * @return
+     */
+    Boolean updatePartnerInfo(Integer id, PartnerEntity partner);
+
+    /**
+     * 重置合作商密码
+     * @param id 合作商ID
+     * @return
+     */
+    Boolean resetPwd(Integer id);
+    //update-end---author:admin ---date:20260710  for：【帝可得】合作商PC端-修改密码+信息管理功能-----------
 }

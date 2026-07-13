@@ -1,0 +1,25 @@
+package com.dkd.service;
+
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.dkd.entity.TaskEntity;
+import com.dkd.http.request.CreateTaskReq;
+import com.dkd.http.request.TaskSearchRequest;
+import com.dkd.vo.Pager;
+import com.dkd.vo.TaskVO;
+
+public interface TaskService extends IService<TaskEntity> {
+
+    /**
+     * 创建工单
+     * @param req
+     * @return
+     */
+    Boolean createTask(CreateTaskReq req);
+
+    /**
+     * 搜索工单
+     * @param req
+     * @return
+     */
+    Pager<TaskVO> search(TaskSearchRequest req);
+}

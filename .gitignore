@@ -15,6 +15,7 @@ offline_user.md
 .settings
 .springBeans
 
+.gitignore
 ### IntelliJ IDEA ###
 .idea
 *.iws

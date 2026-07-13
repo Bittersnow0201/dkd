@@ -519,7 +519,6 @@ export default class HomeTableList extends Vue {
       }
     }
 
-
     ::v-deep .el-form-item__label {
       text-align: left;
       color: #e3e6ff;

@@ -1,0 +1,14 @@
+-- author:admin---date:20260710--for: 【帝可得】合作商PC端-修改密码+信息管理功能 ---
+涉及文件：
+dkd_service/dkd_user_service/src/main/java/com/dkd/http/request/PartnerUpdatePwdReq.java
+dkd_service/dkd_user_service/src/main/java/com/dkd/http/controller/PartnerController.java
+dkd_service/dkd_user_service/src/main/java/com/dkd/service/PartnerService.java
+dkd_service/dkd_user_service/src/main/java/com/dkd/service/impl/PartnerServiceImpl.java
+project-likede-hezuoshang-admin-vue-ts-v2/src/api/index.ts
+
+-- author:admin---date:20260710--for: 【帝可得】合作商PC端-图片上传功能 ---
+涉及文件：
+dkd_service/dkd_vms_service/src/main/java/com/dkd/config/MinioConfig.java
+dkd_service/dkd_vms_service/src/main/java/com/dkd/http/controller/SkuController.java
+project-likede-hezuoshang-admin-vue-ts-v2/src/api/index.ts
+-- author:admin---date:20260710--for: 【帝可得】合作商PC端-图片上传功能 ---

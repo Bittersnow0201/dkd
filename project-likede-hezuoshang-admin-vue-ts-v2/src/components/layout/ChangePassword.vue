@@ -148,26 +148,6 @@ export default class ChangePassword extends Vue {
             this.$message.error(res)
           }
         })
-        // putListAndParams(`${baseUrl}/user-service/partner/updatePwd/${this.getUserInfo.userId}`, params).then((res: any) => {
-        //   // const msg = ''
-        //   if (res && res === true) {
-        //     this.infoTitle = '成功'
-        //     // msg = '修改密码成功'
-        //     // 关闭弹框
-        //     this.$emit('closeDialogPass')
-        //     // 调用定时器弹框
-        //     // 更新token退出登录
-        //     this.resetForm()
-        //     this.dialogChangeShow = true
-        //     // this.$message.success(msg)
-        //     // this.$store.commit('updateToken')
-        //     // this.$store.commit('updateUserInfo')
-        //     // Cookies.remove('setUserInfo')
-        //     // Cookies.remove('creditechToken')
-        //   } else {
-        //     this.$message.error(res)
-        //   }
-        // })
       }
     })
   }

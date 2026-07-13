@@ -71,12 +71,6 @@ export default class Login extends Vue {
               callback(new Error('账号不能为空'))
             } else {
               callback()
-              // const reg = /^[1][3,4,5,7,8][0-9]{9}$/
-              // if (!reg.test(value)) {
-              //   callback(new Error('手机号格式数据有误'))
-              // } else {
-              //   callback()
-              // }
             }
           }
         }
@@ -196,8 +190,6 @@ export default class Login extends Vue {
             img {
               cursor: pointer;
               width: 95px;
-              // height:48px;
-              // border: 1px solid #727cad;
             }
           }
           .login-btn {
@@ -206,25 +198,21 @@ export default class Login extends Vue {
         }
       }
     }
-
     // 重绘el-input
     ::v-deep .el-input--medium .el-input__inner {
 			height: 50px;
 			line-height: 50px;
 		}
-
     // 去除el-input的圆角
     ::v-deep .el-input__inner {
       border-radius: 0px;
     }
-
     // 修改el-input的placeholder颜色
     ::v-deep .el-input__inner::placeholder {
       color: #727cad;
       // placeholder往右便宜4像素
       padding-left: 4px;
     }
-
 		::v-deep .el-button {
 			width: 91.5%;
 			border-radius: 2px;
@@ -233,18 +221,15 @@ export default class Login extends Vue {
 			font-size: 18px;
 			background: linear-gradient(145deg,#ff9090 8%, #ff5757 88%);
 		}
-
 		::v-deep .el-input--medium .el-input__icon {
 			line-height: 50px;
 		}
-
     ::v-deep .el-input__inner {
       background: #2c3260;
       border: 1px solid #727cad;
     }
-
     // 更改el-input中图标大小
-    ::v-deep.el-input__icon {
+    ::v-deep .el-input__icon {
       font-size: 20px !important;
     }
   }
