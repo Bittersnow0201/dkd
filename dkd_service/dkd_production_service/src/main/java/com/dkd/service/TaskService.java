@@ -22,4 +22,7 @@ public interface TaskService extends IService<TaskEntity> {
      * @return
      */
     Pager<TaskVO> search(TaskSearchRequest req);
+
+    boolean cancel(String taskId);
+
 }

@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mysql --version)",
+      "Bash(mvn compile *)",
+      "Bash(mysql *)",
+      "Bash(git fetch *)",
+      "Bash(ls -la \".git\")",
+      "Bash(cat \".git\")",
+      "Bash(git switch *)",
+      "Bash(git push *)"
+    ]
+  }
+}
