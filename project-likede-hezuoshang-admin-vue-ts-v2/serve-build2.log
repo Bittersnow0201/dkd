@@ -1,0 +1,153 @@
+
+> project-likede-hezuoshang-admin-vue-ts-v2@0.1.0 build
+> vue-cli-service build --mode staging
+
+
+npm : -  Building for staging...
+所在位置 C:\Users\15777\AppData\Local\Temp\ps-script-f017c1d2-c4f2-4db2-8f6c-8ba66ee4af14.ps1:96 字符: 94
++ ... g-admin-vue-ts-v2"; node fix-encoding4.js; npm run build 2>&1 | Out-F ...
++                                                ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (-  Building for staging...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  鈺?1 鈹?@import "./common.scss";
+  鈹?        ^^^^^^^^^^^^^^^
+  鈺?    src\style\index.scss 1:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  鈺?2 鈹?@import "./element-ui.scss";
+  鈹?        ^^^^^^^^^^^^^^^^^^^
+  鈺?    src\style\index.scss 2:9  root stylesheet
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+ ERROR  Failed to compile with 2 errors21:01:41
+
+ error  in ./src/components/layout/UpdatePersonInfo.vue?vue&type=script&lang=tsx
+
+Syntax Error: Thread Loader (Worker 0)
+D:\code\dkd\project-likede-hezuoshang-admin-vue-ts-v2\src\components\layout\UpdatePersonInfo.vue: Unterminated string constant. (34:46)
+
+  32 |                     required: true,
+  33 |                     trigger: 'blur',
+> 34 |                     message: '鑱旂郴浜轰笉鑳戒负绌?, 鑱旂郴鐢佃瘽: ',,
+     |                                               ^
+  35 |                     prop: 'mobile',
+  36 |                     span: 22,
+  37 |                     el: 'input',
+
+
+ @ ./src/components/layout/UpdatePersonInfo.vue?vue&type=script&lang=tsx 1:0-762 1:778-781 1:783-1542 1:783-1542
+ @ ./src/components/layout/UpdatePersonInfo.vue
+ @ ./node_modules/.pnpm/cache-loader@4.1.0_webpack@4.47.0/node_modules/cache-loader/dist/cjs.js??ref--16-0!./node_modules/.pnpm/thread-loader@2.1.3_webpack@4.47.0/node_modules/thread-loader/dist/cjs.js!./node_modules/.pnpm/babel-loader@8.4.1_@babel+core@7.29.7_webpack@4.47.0/node_modules/babel-loader/lib!./node_modules/.pnpm/ts-loader@6.2.2_typescript@3.9.10/node_modules/ts-loader??ref--16-3!./node_modules/.pnpm/cache-loader@4.1.0_webpack@4.47.0/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/.pnpm/vue-loader@15.11.1_@vue+com_b5e12a4b1c1729405afdf532a227c02e/node_modules/vue-loader/lib??vue-loader-options!./src/components/layout/Logout.vue?vue&type=script&lang=tsx
+ @ ./src/components/layout/Logout.vue?vue&type=script&lang=tsx
+ @ ./src/components/layout/Logout.vue
+ @ ./node_modules/.pnpm/cache-loader@4.1.0_webpack@4.47.0/node_modules/cache-loader/dist/cjs.js??ref--16-0!./node_modules/.pnpm/thread-loader@2.1.3_webpack@4.47.0/node_modules/thread-loader/dist/cjs.js!./node_modules/.pnpm/babel-loader@8.4.1_@babel+core@7.29.7_webpack@4.47.0/node_modules/babel-loader/lib!./node_modules/.pnpm/ts-loader@6.2.2_typescript@3.9.10/node_modules/ts-loader??ref--16-3!./node_modules/.pnpm/cache-loader@4.1.0_webpack@4.47.0/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/.pnpm/vue-loader@15.11.1_@vue+com_b5e12a4b1c1729405afdf532a227c02e/node_modules/vue-loader/lib??vue-loader-options!./src/components/layout/HeaderCommon.vue?vue&type=script&lang=tsx
+ @ ./src/components/layout/HeaderCommon.vue?vue&type=script&lang=tsx
+ @ ./src/components/layout/HeaderCommon.vue
+ @ ./node_modules/.pnpm/cache-loader@4.1.0_webpack@4.47.0/node_modules/cache-loader/dist/cjs.js??ref--16-0!./node_modules/.pnpm/thread-loader@2.1.3_webpack@4.47.0/node_modules/thread-loader/dist/cjs.js!./node_modules/.pnpm/babel-loader@8.4.1_@babel+core@7.29.7_webpack@4.47.0/node_modules/babel-loader/lib!./node_modules/.pnpm/ts-loader@6.2.2_typescript@3.9.10/node_modules/ts-loader??ref--16-3!./node_modules/.pnpm/cache-loader@4.1.0_webpack@4.47.0/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/.pnpm/vue-loader@15.11.1_@vue+com_b5e12a4b1c1729405afdf532a227c02e/node_modules/vue-loader/lib??vue-loader-options!./src/pages/Main.vue?vue&type=script&lang=tsx
+ @ ./src/pages/Main.vue?vue&type=script&lang=tsx
+ @ ./src/pages/Main.vue
+ @ ./src/router/index.ts
+ @ ./src/main.ts
+ @ multi ./src/main.ts
+
+ error  in ./src/components/layout/ChangePassword.vue?vue&type=script&lang=tsx
+
+Syntax Error: Thread Loader (Worker 1)
+D:\code\dkd\project-likede-hezuoshang-admin-vue-ts-v2\src\components\layout\ChangePassword.vue: Unterminated string constant. (82:47)
+
+  80 |                     validator: (rule, value, callback) => {
+  81 |                         if (value === '') {
+> 82 |                             callback(new Error('璇峰啀娆¤緭鍏ュ瘑锟?))));
+     |                                                ^
+  83 |                         }
+  84 |                         else if (value !== this.diaFormData.newPassword) {
+  85 |                             callback(new Error('涓ゆ杈撳叆瀵嗙爜涓嶄竴鑷?));
+
+
+ @ ./src/components/layout/ChangePassword.vue?vue&type=script&lang=tsx 1:0-760 1:776-779 1:781-1538 1:781-1538
+ @ ./src/components/layout/ChangePassword.vue
+ @ ./node_modules/.pnpm/cache-loader@4.1.0_webpack@4.47.0/node_modules/cache-loader/dist/cjs.js??ref--16-0!./node_modules/.pnpm/thread-loader@2.1.3_webpack@4.47.0/node_modules/thread-loader/dist/cjs.js!./node_modules/.pnpm/babel-loader@8.4.1_@babel+core@7.29.7_webpack@4.47.0/node_modules/babel-loader/lib!./node_modules/.pnpm/ts-loader@6.2.2_typescript@3.9.10/node_modules/ts-loader??ref--16-3!./node_modules/.pnpm/cache-loader@4.1.0_webpack@4.47.0/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/.pnpm/vue-loader@15.11.1_@vue+com_b5e12a4b1c1729405afdf532a227c02e/node_modules/vue-loader/lib??vue-loader-options!./src/components/layout/Logout.vue?vue&type=script&lang=tsx
+ @ ./src/components/layout/Logout.vue?vue&type=script&lang=tsx
+ @ ./src/components/layout/Logout.vue
+ @ ./node_modules/.pnpm/cache-loader@4.1.0_webpack@4.47.0/node_modules/cache-loader/dist/cjs.js??ref--16-0!./node_modules/.pnpm/thread-loader@2.1.3_webpack@4.47.0/node_modules/thread-loader/dist/cjs.js!./node_modules/.pnpm/babel-loader@8.4.1_@babel+core@7.29.7_webpack@4.47.0/node_modules/babel-loader/lib!./node_modules/.pnpm/ts-loader@6.2.2_typescript@3.9.10/node_modules/ts-loader??ref--16-3!./node_modules/.pnpm/cache-loader@4.1.0_webpack@4.47.0/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/.pnpm/vue-loader@15.11.1_@vue+com_b5e12a4b1c1729405afdf532a227c02e/node_modules/vue-loader/lib??vue-loader-options!./src/components/layout/HeaderCommon.vue?vue&type=script&lang=tsx
+ @ ./src/components/layout/HeaderCommon.vue?vue&type=script&lang=tsx
+ @ ./src/components/layout/HeaderCommon.vue
+ @ ./node_modules/.pnpm/cache-loader@4.1.0_webpack@4.47.0/node_modules/cache-loader/dist/cjs.js??ref--16-0!./node_modules/.pnpm/thread-loader@2.1.3_webpack@4.47.0/node_modules/thread-loader/dist/cjs.js!./node_modules/.pnpm/babel-loader@8.4.1_@babel+core@7.29.7_webpack@4.47.0/node_modules/babel-loader/lib!./node_modules/.pnpm/ts-loader@6.2.2_typescript@3.9.10/node_modules/ts-loader??ref--16-3!./node_modules/.pnpm/cache-loader@4.1.0_webpack@4.47.0/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/.pnpm/vue-loader@15.11.1_@vue+com_b5e12a4b1c1729405afdf532a227c02e/node_modules/vue-loader/lib??vue-loader-options!./src/pages/Main.vue?vue&type=script&lang=tsx
+ @ ./src/pages/Main.vue?vue&type=script&lang=tsx
+ @ ./src/pages/Main.vue
+ @ ./src/router/index.ts
+ @ ./src/main.ts
+ @ multi ./src/main.ts
+
+ ERROR  Build failed with errors.

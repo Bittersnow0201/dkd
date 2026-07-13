@@ -1,0 +1,150 @@
+
+> project-likede-hezuoshang-admin-vue-ts-v2@0.1.0 build
+> vue-cli-service build --mode staging
+
+
+npm : -  Building for staging...
+所在位置 C:\Users\15777\AppData\Local\Temp\ps-script-7025c15e-ee0b-4669-af4b-ffbcc046b8fa.ps1:96 字符: 71
++ ... roject-likede-hezuoshang-admin-vue-ts-v2"; npm run build 2>&1 | Out-F ...
++                                                ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (-  Building for staging...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  鈺?1 鈹?@import "./common.scss";
+  鈹?        ^^^^^^^^^^^^^^^
+  鈺?    src\style\index.scss 1:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  鈺?2 鈹?@import "./element-ui.scss";
+  鈹?        ^^^^^^^^^^^^^^^^^^^
+  鈺?    src\style\index.scss 2:9  root stylesheet
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+ WARNING  Compiled with 2 warnings21:13:36
+
+ warning  
+
+asset size limit: The following asset(s) exceed the recommended size limit (244 KiB).
+This can impact web performance.
+Assets: 
+  img/login-center.657e48fb.png (459 KiB)
+  img/login-background.0a1f76e0.png (480 KiB)
+  img/background.fcf66837.png (1.04 MiB)
+  js/chunk-0a0046e6.d0c4fef8.js (862 KiB)
+  js/chunk-vendors.df5433d6.js (457 KiB)
+  prod_assets/index.js (549 KiB)
+
+ warning  
+
+entrypoint size limit: The following entrypoint(s) combined asset size exceeds the recommended limit (244 KiB). This can impact web performance.
+Entrypoints:
+  app (657 KiB)
+      js/chunk-vendors.df5433d6.js
+      css/app.145e03a2.css
+      js/app.e1974eb9.js
+
+
+  File                                      Size             Gzipped
+
+  dist\prod_assets\vue.runtime.min.js       63.37 KiB        22.91 KiB
+  dist\js\chunk-0a0046e6.d0c4fef8.js        862.27 KiB       301.46 KiB
+  dist\prod_assets\index.js                 548.60 KiB       139.84 KiB
+  dist\js\chunk-vendors.df5433d6.js         456.68 KiB       138.83 KiB
+  dist\js\app.e1974eb9.js                   194.87 KiB       39.21 KiB
+  dist\js\chunk-0c2d69b5.d6659f90.js        21.42 KiB        9.59 KiB
+  dist\js\chunk-022370e2.ef6c36bc.js        17.24 KiB        6.51 KiB
+  dist\js\chunk-a2ba671e.f1468912.js        8.86 KiB         3.19 KiB
+  dist\js\chunk-271842a8.2e172c9c.js        5.47 KiB         2.25 KiB
+  dist\js\chunk-7e77b548.a276fc72.js        4.74 KiB         2.08 KiB
+  dist\js\chunk-0a5441e6.436e6daf.js        0.56 KiB         0.37 KiB
+  dist\prod_assets\index.css                227.22 KiB       34.41 KiB
+  dist\css\chunk-0a0046e6.cc7efd67.css      7.98 KiB         1.48 KiB
+  dist\css\chunk-022370e2.3b841e9a.css      7.42 KiB         1.42 KiB
+  dist\css\chunk-0c2d69b5.6b20b428.css      5.44 KiB         1.25 KiB
+  dist\css\app.145e03a2.css                 5.22 KiB         1.72 KiB
+  dist\prod_assets\fonts\font_2292328_c7    4.46 KiB         2.83 KiB
+  lp419yjkq.css
+  dist\css\chunk-7e77b548.0f654c14.css      2.20 KiB         0.65 KiB
+  dist\css\chunk-271842a8.73f7b1cb.css      0.46 KiB         0.20 KiB
+  dist\css\chunk-a2ba671e.449a82b5.css      0.43 KiB         0.26 KiB
+  dist\css\chunk-0a5441e6.4e4ed4e4.css      0.06 KiB         0.08 KiB
+
+  Images and other types of assets omitted.
+
+ DONE  Build complete. The dist directory is ready to be deployed.
+ INFO  Check out deployment instructions at https://cli.vuejs.org/guide/deployment.html
+      
