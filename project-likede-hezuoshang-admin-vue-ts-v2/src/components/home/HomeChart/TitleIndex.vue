@@ -1,3 +1,82 @@
+<template>
+  <div class="title-index">
+    <div class="month">
+      <div class="title-info">
+        <img src="@/assets/Index/title.png" alt="" />
+        <h3>收益统计</h3>
+      </div>
+      
+      <div class="right-info">
+        <ul class="tabs">
+          <li class="li-tab" v-for="(item,index) in tabsParam" @click="toggleTabs(index)" :class="{ active: index === nowIndex }" :key="index">
+            {{item}}
+          </li>
+        </ul>
+        <div class="date-picker">
+          <el-date-picker style="width:240px;" class="data-time" align="right" v-model="value" type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" @change="getArrDate" format="yyyy-MM-dd" value-format="yyyy-MM-dd" :picker-options="pickerOptions"></el-date-picker>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script lang="tsx">
+import { Component, Vue } from 'vue-property-decorator'
+// ?????????????????????�? getLastMonthStartDateAndEndDate??  getWeekEndDateChart??
+import { getMonthStartAndEnd, startTodayNoHMS } from '@/utils/formValidate'
+
+@Component
+export default class TitleIndex extends Vue {
+  nowIndex = 0
+  // getWeekStartDateChart ?? 2021/01/12
+  value = [ this.funDate(-6), startTodayNoHMS() ]
+  tabsParam = [ '近7天', '上月' ]
+
+  private pickerOptions = {
+    disabledDate(time: Date) {
+      // return time.getTime() > Date.now()
+      // ???????????�?
+      const curDate = (new Date()).getTime()
+      const three = 360 * 24 * 3600 * 1000
+      const threeMonths = curDate - three
+      return time.getTime() > Date.now() || time.getTime() < threeMonths
+    }
+  }
+
+  toggleTabs (index: number) {
+    this.nowIndex = index
+    this.value = []
+    this.$emit('sendTitleInd', index)
+    switch (index) {
+      case 0:
+        this.value = [ this.funDate(-6), startTodayNoHMS() ]
+        break;
+      case 1:
+        this.value = [ ...getMonthStartAndEnd(-1) ]
+        break;
+      default:
+        this.value = []
+    }
+  }
+
+  getArrDate () {
+    this.nowIndex = 2
+    this.$emit('sendTitleInd', this.value)
+  }
+
+  funDate (aa: number) {
+    const date1 = new Date()
+    const date2 = new Date(date1)
+    date2.setDate(date1.getDate() + aa )
+    const tempGetMonth = (date2.getMonth() + 1) < 10 ? '0' + (date2.getMonth() + 1) : (date2.getMonth() + 1)
+    // const time2 = date2.getFullYear() + '-' + (date2.getMonth() + 1) + '-' + (date2.getDate() < 10 ? '0' + date2.getDate() : date2.getDate())
+    const time2 = date2.getFullYear() + '-' + tempGetMonth + '-' + (date2.getDate() < 10 ? '0' + date2.getDate() : date2.getDate())
+    return time2
+  }
+
+}
+</script>
+
 <style lang="scss" scoped>
   .title-index {
     width: 100%;
@@ -86,7 +165,7 @@
     //   left: 1247px!important;
     // }
 
-    // 日期选择器中间横线颜色
+    // ??????????�?
     ::v-deep .el-range-editor--small .el-range-separator {
       line-height: 26px;
       color: #bec7e7;

@@ -223,5 +223,4 @@ export default class ChangePassword extends Vue {
     margin-bottom: 20px;
   }
 }
-  
 </style>

@@ -119,7 +119,6 @@ export default class HomeTableList extends Vue {
         type: 'daterange',
         pickerOptions: {
           disabledDate(time: Date) {
-            // return time.getTime() > Date.now()
             // 限定只能选择一年内的时间
             const curDate = (new Date()).getTime()
             const three = 360 * 24 * 3600 * 1000
