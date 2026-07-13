@@ -110,7 +110,7 @@
           align="center"
         >
           <template slot-scope="scope">
-            <primary-text-button @handleClick="openOrderDetailDialog(scope.row.orderNo)">
+            <primary-text-button @handleClick="openOrderDetailDialog(scope.row)">
               <template v-slot>
                 查看详情
               </template>
@@ -126,7 +126,6 @@
             </primary-text-button>
           </template>
         </el-table-column>
-
       </el-table>
       <pagination
         :total="parseInt(listData.totalCount, 10)"
@@ -138,9 +137,8 @@
 
     <order-detail-dialog
       :dialog-visible.sync="detailDialogVisible"
-      :order-no="detailOrderNo"
+      :order="order"
     />
-
   </div>
 </template>
 
@@ -150,8 +148,8 @@ import Pagination from '@/components/pagination/index.vue'
 import PrimaryButton2 from '@/components/buttons/primary-button2.vue'
 import PrimaryTextButton from '@/components/buttons/primary-text-button.vue'
 import OrderDetailDialog from './components/order-detail-dialog.vue'
-import { defaultOrderPageModelView, ORDER_STATUS, refundOrder, searchOrder } from '@/api/orders'
-
+// 合并两边全部接口导入：同时包含refundOrder、defaultOrder
+import { defaultOrder, defaultOrderPageModelView, ORDER_STATUS, refundOrder, searchOrder } from '@/api/orders'
 import { defaultPage, Page } from '@/entity/page'
 import { Order, OrderPageModelView } from '@/entity/order'
 
@@ -172,8 +170,8 @@ export default class extends Vue {
   private orderStatus = ORDER_STATUS
 
   private detailDialogVisible = false
-  private detailOrderNo = ''
-
+  // 保留目标分支order对象（传给弹窗prop）
+  private order: Order = { ...defaultOrder }
 
   created() {
     this.searchOrder()
@@ -204,11 +202,13 @@ export default class extends Vue {
     this.resetPageIndex()
   }
 
-  private openOrderDetailDialog(orderNo: string) {
-    this.detailOrderNo = orderNo
+  // 使用目标分支传整行对象的方法
+  private openOrderDetailDialog(order: Order) {
+    this.order = order
     this.detailDialogVisible = true
   }
 
+  // 完整保留dev分支退款逻辑、refund接口
   private handleRefund(order: Order) {
     this.$prompt('请输入退款原因', '订单退款', {
       confirmButtonText: '确认',
@@ -226,5 +226,4 @@ export default class extends Vue {
     })
   }
 }
-
 </script>

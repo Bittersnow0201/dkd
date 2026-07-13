@@ -20,16 +20,16 @@ instance.interceptors.request.use(config => {
   }
   if (process.env.NODE_ENV !== 'production') {
     const baseURL = 'development'
-    config.headers['accessToken'] = store.state.token ? store.state.token : Cookies.get('creditechToken')
+    config.headers.Authorization = store.state.token ? store.state.token : Cookies.get('creditechToken')
     if (baseURL.startsWith('http')) {
       config.baseURL = 'localhttp'
-      config.headers['accessToken'] = store.state.token ? store.state.token : Cookies.get('creditechToken')
+      config.headers.Authorization = store.state.token ? store.state.token : Cookies.get('creditechToken')
       config.headers.localhttp = baseURL + (config.url || '').replace('/services', '/service')
     } else {
       config.baseURL = baseURL
     }
   }
-  config.headers['accessToken'] = store.state.token ? store.state.token : Cookies.get('creditechToken')
+  config.headers.Authorization = store.state.token ? store.state.token : Cookies.get('creditechToken')
   config.hideLoading = showLoading(Symbol('request'))
   return config
 })
@@ -127,7 +127,6 @@ export const getListAndParams = (url: string, params = {}) => {
   })
 }
 
-
 export const getByBlob = (url: string, params = {}) => {
   return instance({
     method: 'get',
@@ -139,7 +138,6 @@ export const getByBlob = (url: string, params = {}) => {
     responseType: 'blob'
   })
 }
-
 
 export const putListAndParams = (url: string, params = {}) => {
   return instance({

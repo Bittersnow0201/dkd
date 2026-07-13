@@ -9,6 +9,10 @@ export interface NodePageModelView extends PageModelView {
      * 区域id
      */
     regionId?: string;
+    /**
+     * 商圈id
+     */
+    businessId?: number;
 }
 
 export interface Nodes {

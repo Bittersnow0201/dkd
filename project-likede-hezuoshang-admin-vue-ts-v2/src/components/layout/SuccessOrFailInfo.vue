@@ -55,7 +55,7 @@ export default class SuccessOrFailInfo extends Vue {
       text-align:center;
       padding-bottom: 20px;
     }
-    ::v-deep(.el-dialog__body) {
+    ::v-deep .el-dialog__body {
       color: #606266;
       font-size: 24px;
       font-family: PingFangSC, PingFangSC-Medium;
@@ -64,7 +64,7 @@ export default class SuccessOrFailInfo extends Vue {
       color: rgba(255,255,255,0.85);
       line-height: 32px;
     }
-    ::v-deep(.el-dialog__header) {
+    ::v-deep .el-dialog__header {
       padding: 0;
     }
     p {

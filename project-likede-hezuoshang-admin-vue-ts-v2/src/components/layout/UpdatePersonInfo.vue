@@ -111,19 +111,6 @@ export default class UpdatePersonInfo extends Vue {
             this.$message.error(res)
           }
         })
-        // putListAndParams(`${baseUrl}/user-service/partner/${this.getUserInfo.userId}`, params).then((res: any) => {
-        //   // const msg = ''
-        //   if (res && res === true) {
-        //     this.infoTitle = '成功'
-        //     // msg = '修改密码成功'
-        //     this.$emit('closeDialogUpdate')
-        //     this.resetForm()
-        //     this.dialogChangeShow = true
-        //     // this.$message.success(msg)
-        //   } else {
-        //     this.$message.error(res)
-        //   }
-        // })
       }
     })
   }
@@ -137,60 +124,49 @@ export default class UpdatePersonInfo extends Vue {
 
 <style lang="scss" scoped>
   .update-info {
-
-    ::v-deep(.el-dialog) {
+    ::v-deep .el-dialog {
       background: #2c315d;
       box-shadow: 0px 6px 16px 0px rgba(0,0,0,0.32), 0px 3px 6px -4px rgba(0,0,0,0.48);
     }
-
-    ::v-deep(.el-dialog__headerbtn .el-dialog__close) {
+    ::v-deep .el-dialog__headerbtn .el-dialog__close {
       color: #fff;
     }
-
-    ::v-deep(.el-dialog__title) {
+    ::v-deep .el-dialog__title {
       font-size: 16px;
       font-family: PingFangSC, PingFangSC-Semibold;
       font-weight: 600;
       color: #e3e6ff;
       line-height: 22px;
     }
-
-    ::v-deep(.el-dialog__body) {
+    ::v-deep .el-dialog__body {
       padding-bottom: 20px;
     }
-
-    ::v-deep(.el-input__inner) {
+    ::v-deep .el-input__inner {
       border-radius: 0px;
       background: #2c3260;
       border: 1px solid #727cad;
       line-height: 36px;
       height: 36px;
     }
-
-    ::v-deep(.el-input__inner::placeholder) {
+    ::v-deep .el-input__inner::placeholder {
       color: rgba(114, 124, 173, 1);
     }
-
     // 修改输入框禁用状态下的颜色
-    ::v-deep(.is-disabled .el-input__inner)  {
+    ::v-deep .is-disabled .el-input__inner  {
       background: #495386;
       border: 1px solid #727cad;
     }
-
     // 修改input必输项输入框报错状态下的样式
     // ::v-deep .el-form-item.is-error .el-input__inner, ::v-deep .el-form-item.is-error .el-input__inner:focus, ::v-deep .el-form-item.is-error .el-textarea__inner, ::v-deep .el-form-item.is-error .el-textarea__inner:focus, ::v-deep .el-message-box__input input.invalid, ::v-deep .el-message-box__input input.invalid:focus {
     //   border: 1px solid #727cad;
     // }
-    
-    ::v-deep(.el-form-item--small .el-form-item__content), ::v-deep(.el-form-item--small .el-form-item__label) {
+    ::v-deep .el-form-item--small .el-form-item__content, ::v-deep .el-form-item--small .el-form-item__label {
       line-height: 36px;
       height: 36px;
     }
-
-    ::v-deep(.el-form-item__label) {
+    ::v-deep .el-form-item__label {
       color: #e3e6ff;
     }
-
     .update-btn {
       width: 102px;
       height: 36px;
@@ -200,6 +176,5 @@ export default class UpdatePersonInfo extends Vue {
       border: none;
       margin-bottom: 20px;
     }
-
   }
 </style>

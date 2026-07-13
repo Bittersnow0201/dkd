@@ -1,10 +1,7 @@
 <template>
   <div class="login-container">
     <div class="login-form">
-      <img
-        class="login-logo"
-        src="../../../public/img/login/logo.png"
-      >
+      <img class="login-logo" src="../../../public/img/login/logo.png" />
       <el-form
         ref="loginForm"
         :model="loginForm"
@@ -41,10 +38,7 @@
             autocomplete="new-password"
             maxlength="20"
           />
-          <span
-            class="show-pwd"
-            @click="showPwd"
-          >
+          <span class="show-pwd" @click="showPwd">
             <svg-icon
               :name="passwordType === 'password' ? 'eye-off' : 'eye-on'"
             />
@@ -52,10 +46,7 @@
         </el-form-item>
 
         <el-form-item prop="code">
-          <el-row
-            type="flex"
-            justify="space-between"
-          >
+          <el-row type="flex" justify="space-between">
             <el-col :span="17">
               <span class="svg-container">
                 <svg-icon name="code" />
@@ -71,11 +62,7 @@
               />
             </el-col>
             <el-col :span="7">
-              <img
-                class="code-image"
-                :src="codeImage"
-                @click="getCodeImage"
-              >
+              <img class="code-image" :src="codeImage" @click="getCodeImage" />
             </el-col>
           </el-row>
         </el-form-item>
@@ -95,7 +82,7 @@
 <script lang="ts">
 import { Component, Vue, Watch } from 'vue-property-decorator'
 import { Route } from 'vue-router'
-type Dictionary<T> = Record<string, T>
+import { Dictionary } from 'vuex'
 import { Form as ElForm, Input } from 'element-ui'
 import { UserModule } from '@/store/modules/user'
 import { UserLogin } from '@/entity/user'
@@ -123,7 +110,7 @@ export default class extends Vue {
   private showDialog = false
   private redirect?: string
   private otherQuery: Dictionary<string> = {}
-  private codeImage:string = ''
+  private codeImage: string = ''
 
   @Watch('$route', { immediate: true })
   private onRouteChange(route: Route) {
@@ -150,7 +137,9 @@ export default class extends Vue {
   private getCodeImage() {
     //  生成 32 位随机字符串
     this.loginForm.clientToken = randomWord(false, 32, 32) // 例如：fjpnWj29Bb8boiXbLeDF0nxkR4aYcLRl
-    this.codeImage = `http://127.0.0.1:9007/user-service/user/imageCode/${this.loginForm.clientToken}`
+    this.codeImage = `http://127.0.0.1:9007/user-service/user/imageCode/${
+      this.loginForm.clientToken
+    }`
   }
 
   private showPwd() {
@@ -205,12 +194,15 @@ export default class extends Vue {
   }
 
   private getOtherQuery(query: Dictionary<string>) {
-    return Object.keys(query).reduce((acc, cur) => {
-      if (cur !== 'redirect') {
-        acc[cur] = query[cur]
-      }
-      return acc
-    }, {} as Dictionary<string>)
+    return Object.keys(query).reduce(
+      (acc, cur) => {
+        if (cur !== 'redirect') {
+          acc[cur] = query[cur]
+        }
+        return acc
+      },
+      {} as Dictionary<string>
+    )
   }
 }
 </script>

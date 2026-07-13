@@ -148,26 +148,6 @@ export default class ChangePassword extends Vue {
             this.$message.error(res)
           }
         })
-        // putListAndParams(`${baseUrl}/user-service/partner/updatePwd/${this.getUserInfo.userId}`, params).then((res: any) => {
-        //   // const msg = ''
-        //   if (res && res === true) {
-        //     this.infoTitle = '成功'
-        //     // msg = '修改密码成功'
-        //     // 关闭弹框
-        //     this.$emit('closeDialogPass')
-        //     // 调用定时器弹框
-        //     // 更新token退出登录
-        //     this.resetForm()
-        //     this.dialogChangeShow = true
-        //     // this.$message.success(msg)
-        //     // this.$store.commit('updateToken')
-        //     // this.$store.commit('updateUserInfo')
-        //     // Cookies.remove('setUserInfo')
-        //     // Cookies.remove('creditechToken')
-        //   } else {
-        //     this.$message.error(res)
-        //   }
-        // })
       }
     })
   }
@@ -180,11 +160,11 @@ export default class ChangePassword extends Vue {
 
 <style lang="scss" scoped>
 .change-pass {
-  ::v-deep(.el-dialog) {
+  ::v-deep .el-dialog {
     background: #2c315d;
     box-shadow: 0px 6px 16px 0px rgba(0,0,0,0.32), 0px 3px 6px -4px rgba(0,0,0,0.48);
   }
-  ::v-deep(.el-dialog__title) {
+  ::v-deep .el-dialog__title {
     font-size: 16px;
     font-family: PingFangSC, PingFangSC-Semibold;
     font-weight: 600;
@@ -192,31 +172,31 @@ export default class ChangePassword extends Vue {
     line-height: 22px;
   }
 
-  ::v-deep(.el-dialog__body) {
+  ::v-deep .el-dialog__body {
     padding-bottom: 20px;
   }
 
-  ::v-deep(.el-dialog__headerbtn .el-dialog__close) {
+  ::v-deep .el-dialog__headerbtn .el-dialog__close {
     color: #fff;
   }
 
-  ::v-deep(.el-input__inner) {
+  ::v-deep .el-input__inner {
     border-radius: 0px;
     background: #2c3260;
     border: 1px solid #727cad;
     line-height: 36px;
     height: 36px;
   }
-  ::v-deep(.el-input__inner::placeholder) {
+  ::v-deep .el-input__inner::placeholder {
     color: rgba(114, 124, 173, 1);
   }
   
-  ::v-deep(.el-form-item--small .el-form-item__content), ::v-deep(.el-form-item--small .el-form-item__label) {
+  ::v-deep .el-form-item--small .el-form-item__content, ::v-deep .el-form-item--small .el-form-item__label {
     line-height: 36px;
     height: 36px;
   }
 
-  ::v-deep(.el-form-item__label) {
+  ::v-deep .el-form-item__label {
     color: #e3e6ff;
   }
 

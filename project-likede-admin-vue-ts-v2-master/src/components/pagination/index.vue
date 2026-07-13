@@ -1,28 +1,3 @@
-<template>
-  <div
-    :class="{'hidden': hidden}"
-    class="pagination-container"
-  >
-    <el-pagination
-      hide-on-single-page
-      :background="background"
-      :current-page.sync="currentPage"
-      :page-size.sync="pageSize"
-      :layout="layout"
-      :page-sizes="pageSizes"
-      :total="total"
-      :prev-text="prevText"
-      :next-text="nextText"
-      v-bind="$attrs"
-      @size-change="handleSizeChange"
-      @current-change="handleCurrentChange"
-    >
-      <span class="el-pagination__total">共{{ total }}条记录&nbsp;&nbsp;第&nbsp;{{ currentPage }}/{{ Math.ceil(total / pageSize) }}&nbsp;页</span>
-    </el-pagination>
-  </div>
-</template>
-
-<script lang="ts">
 import { Component, Prop, Vue } from 'vue-property-decorator'
 import { scrollTo } from '@/utils/scroll-to'
 
@@ -34,7 +9,7 @@ export default class extends Vue {
   @Prop({ default: 1 }) private page!: number
   @Prop({ default: 20 }) private limit!: number
   @Prop({ default: () => [10, 20, 30, 50] }) private pageSizes!: number[]
-  @Prop({ default: 'slot, prev, pager, next' }) private layout!: string
+  @Prop({ default: 'slot, prev, next' }) private layout!: string
   @Prop({ default: true }) private background!: boolean
   @Prop({ default: true }) private autoScroll!: boolean
   @Prop({ default: false }) private hidden!: boolean
@@ -71,15 +46,3 @@ export default class extends Vue {
     }
   }
 }
-</script>
-
-<style lang="scss" scoped>
-.pagination-container {
-  background: #fff;
-  padding: 32px 16px;
-}
-
-.pagination-container.hidden {
-  display: none;
-}
-</style>

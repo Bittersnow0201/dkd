@@ -41,7 +41,7 @@
       top: 40%;
       // transform: translateY(-50%);
     }
-    ::v-deep(.el-divider) {
+    ::v-deep .el-divider {
       opacity: 0.35;
       background: #6e7fff;
       margin-bottom: -4px;

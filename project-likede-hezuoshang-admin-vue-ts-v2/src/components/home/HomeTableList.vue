@@ -259,7 +259,7 @@ export default class HomeTableList extends Vue {
   .HomeTableList {
     width: 100%;
     .search {
-      ::v-deep(.el-form) {
+      ::v-deep .el-form {
         min-width: 1200px;
       }
     }
@@ -519,32 +519,31 @@ export default class HomeTableList extends Vue {
       }
     }
 
-
-    ::v-deep(.el-form-item__label) {
+    ::v-deep .el-form-item__label {
       text-align: left;
       color: #e3e6ff;
     }
     // 改变label行高
-    ::v-deep(.el-form-item--small .el-form-item__content), ::v-deep(.el-form-item--small .el-form-item__label) {
+    ::v-deep .el-form-item--small .el-form-item__content, ::v-deep .el-form-item--small .el-form-item__label {
       line-height: 40px !important;
     }
 
-    ::v-deep(.el-input--small .el-input__inner) {
+    ::v-deep .el-input--small .el-input__inner {
       height: 40px;
       line-height: 40px;
     }
-    ::v-deep(.el-input__inner) {
+    ::v-deep .el-input__inner {
       background: #313867;
       border: 1px solid #727cad99;
       border-radius: 0;
     }
 
-    ::v-deep(.el-date-editor .el-range-input) {
+    ::v-deep .el-date-editor .el-range-input {
       // background: #2c3260;
       background: #313867;
     }
     // 改变日期选择器行高
-    ::v-deep(.el-range-editor--small.el-input__inner) {
+    ::v-deep .el-range-editor--small.el-input__inner {
       height: 40px;
     }
 
@@ -601,7 +600,7 @@ export default class HomeTableList extends Vue {
     }
 
     // 日期选择器中间横线颜色
-    ::v-deep(.el-range-editor--small .el-range-separator) {
+    ::v-deep .el-range-editor--small .el-range-separator {
       line-height: 32px;
       color: #bec7e7;
     }

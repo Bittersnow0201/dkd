@@ -185,27 +185,26 @@ export default class Logout extends Vue {
         font-weight: 400;
         color: #94a1cb;
       }
-      ::v-deep(.el-dropdown-menu) {
+      ::v-deep .el-dropdown-menu {
         background: #242a59 !important;
         box-shadow: 0px 6px 16px 0px rgba(0,0,0,0.32), 0px 3px 6px -4px rgba(0,0,0,0.48);
       }
     }
 
     // 退出系统部分
-    ::v-deep(.el-dialog) {
+    ::v-deep .el-dialog {
       background: #2c315d;
       box-shadow: 0px 6px 16px 0px rgba(0,0,0,0.32), 0px 3px 6px -4px rgba(0,0,0,0.48);
     }
-    ::v-deep(.el-dialog__title) {
+    ::v-deep .el-dialog__title {
       font-size: 16px;
       font-family: PingFangSC, PingFangSC-Semibold;
       font-weight: 600;
       color: #e3e6ff;
       line-height: 22px;
-      
     }
 
-    ::v-deep(.el-dialog__body) {
+    ::v-deep .el-dialog__body {
       padding-bottom: 20px;
       text-align: center;
     }
@@ -241,6 +240,5 @@ export default class Logout extends Vue {
       border: none;
       margin-bottom: 20px;
     }
-
   }
 </style>

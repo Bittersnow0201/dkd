@@ -23,58 +23,42 @@
       <el-form :label-width="formLabelWidth">
         <el-row>
           <el-col :span="12">
-            <el-form-item
-              label="订单编号："
-            >
+            <el-form-item label="订单编号：">
               {{ order.orderNo }}
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item
-              label="商品名称："
-            >
+            <el-form-item label="商品名称：">
               {{ order.skuName }}
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item
-              label="订单金额："
-            >
+            <el-form-item label="订单金额：">
               {{ (order.amount / 100).toFixed(2) }}
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item
-              label="设备编号："
-            >
+            <el-form-item label="设备编号：">
               {{ order.innerCode }}
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item
-              label="创建时间："
-            >
+            <el-form-item label="创建时间：">
               {{ order.createTime | dateTimeFormat }}
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item
-              label="完成时间："
-            >
+            <el-form-item label="完成时间：">
               {{ order.updateTime | dateTimeFormat }}
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item
-              label="支付方式："
-            >
+            <el-form-item label="支付方式：">
               {{ order.payType === '1' ? '支付宝' : '微信支付' }}
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item
-              label="设备地址："
-            >
+            <el-form-item label="设备地址：">
               {{ order.addr ? order.addr.substring(order.addr.lastIndexOf('-') + 1) : '' }}
             </el-form-item>
           </el-col>
@@ -97,14 +81,13 @@ export default class extends Vue {
   private syncDialogVisible!: boolean
 
   @Prop({ type: String, default: '' }) private readonly orderNo!: string
+  @Prop({ type: Object }) private readonly order!: Order
 
   private formLabelWidth = '120px'
-
   private orderStatus = ORDER_STATUS
-
   private loading = false
 
-  private order: Order = {
+  private tempOrder: Order = {
     orderNo: '',
     innerCode: '',
     skuName: '',
@@ -134,14 +117,17 @@ export default class extends Vue {
     this.loading = true
     try {
       const { data } = await getOrderDetail(orderNo)
-      this.order = data
+      this.tempOrder = data
     } finally {
       this.loading = false
     }
   }
+
+  get order() {
+    return this.tempOrder
+  }
 }
 </script>
-
 
 <style lang="scss" scoped>
 .order-status {
