@@ -40,4 +40,8 @@ public interface TaskService extends IService<TaskEntity> {
      * @return
      */
     List<TaskTypeEntity> getTaskTypeList();
+
+    boolean accept(String taskId);
+
+    boolean complete(String taskId);
 }

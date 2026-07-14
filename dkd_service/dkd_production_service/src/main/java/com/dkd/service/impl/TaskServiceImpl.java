@@ -220,6 +220,22 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
         return taskTypeDao.selectList(null);
     }
 
+    @Override
+    public boolean accept(String taskId) {
+        TaskEntity task = getById(taskId);
+        task.setUpdateTime(LocalDateTime.now());
+        task.setTaskStatus(TaskStatus.TASK_STATUS_PROGRESS);
+        return updateById(task);
+    }
+
+    @Override
+    public boolean complete(String taskId) {
+        TaskEntity task = getById(taskId);
+        task.setUpdateTime(LocalDateTime.now());
+        task.setTaskStatus(TaskStatus.TASK_STATUS_FINISH);
+        return updateById(task);
+    }
+
     /**
      * 生成工单编号: TK + yyyyMMddHHmmss + 4位随机数
      */

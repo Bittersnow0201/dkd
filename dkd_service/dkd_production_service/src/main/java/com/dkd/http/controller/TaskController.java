@@ -29,6 +29,22 @@ public class TaskController {
     private final JobService jobService;
 
     /**
+     * 完成工单
+     */
+    @GetMapping("/complete/{taskId}")
+    public boolean complete(@PathVariable String taskId) {
+        return taskService.complete(taskId);
+    }
+
+    /**
+     * 接受工单
+     */
+    @GetMapping("/accept/{taskId}")
+    public boolean accept(@PathVariable String taskId) {
+        return taskService.accept(taskId);
+    }
+
+    /**
      * 创建工单
      */
     @PostMapping("/create")
@@ -50,7 +66,7 @@ public class TaskController {
         return taskStatusService.list();
     }
     /**
-     * 取消工单
+     * 拒绝/取消工单
      */
     @PostMapping("/cancel/{taskId}")
     public boolean cancel(@PathVariable String taskId) {return taskService.cancel(taskId);}
