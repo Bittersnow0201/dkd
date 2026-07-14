@@ -8,7 +8,22 @@
       "Bash(ls -la \".git\")",
       "Bash(cat \".git\")",
       "Bash(git switch *)",
-      "Bash(git push *)"
+      "Bash(git push *)",
+      "Bash(redis-cli -h 192.168.200.128 -p 6379 CONFIG SET requirepass \"\")",
+      "Bash(redis-cli -h 192.168.200.128 -p 6379 CONFIG REWRITE)",
+      "Bash(ssh *)",
+      "Bash(sshpass *)",
+      "Bash(python -c \"import paramiko\")",
+      "Bash(pip install *)",
+      "Bash(expect --version)",
+      "Bash(python *)",
+      "Bash(redis-cli -h 192.168.200.128 -p 6379 CONFIG GET dir)",
+      "Bash(redis-cli -h 192.168.200.128 -p 6379 CONFIG GET config-file)",
+      "Bash(redis-cli *)",
+      "Bash(jar tf *)",
+      "Bash(javap -c -p -l elegent-token-gateway-1.0.0.jar cn/elegent/token/filters/TokenFilter)",
+      "Bash(jar xf *)",
+      "Bash(javap -c -p cn/elegent/token/filters/TokenFilter.class)"
     ]
   }
 }
