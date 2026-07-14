@@ -4,6 +4,7 @@ package com.dkd.http.controller;
 import com.dkd.entity.PartnerEntity;
 import com.dkd.http.request.PartnerUpdatePwdReq;
 import com.dkd.service.PartnerService;
+import com.dkd.vo.Pager;
 import com.dkd.vo.PartnerVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,6 +19,20 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 public class PartnerController {
     private final PartnerService partnerService;
+
+    /**
+     * 分页搜索合作商
+     * @param pageIndex 当前页码
+     * @param pageSize 每页数量
+     * @param name 合作商名称（可选）
+     * @return
+     */
+    @GetMapping("/search")
+    public Pager<PartnerVO> search(@RequestParam(defaultValue = "1") long pageIndex,
+                                    @RequestParam(defaultValue = "10") long pageSize,
+                                    @RequestParam(required = false) String name) {
+        return partnerService.search(pageIndex, pageSize, name);
+    }
 
     /**
      * 修改密码

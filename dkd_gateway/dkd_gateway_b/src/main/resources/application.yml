@@ -12,6 +12,6 @@ elegent:
       access:
         accessName: access_token
     ignore:
-      urls: /oauth/,/user-service/user/imageCode/,/user-service/user/login,/user-service/code/,/user-service/partner/login,/user-service/role/
+      urls: /oauth/,/user-service/user/imageCode/,/user-service/user/login,/user-service/code/,/user-service/partner/login,/user-service/role/,/vm-service/
     verify:
       secret: abcdefghijklmnop

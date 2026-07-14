@@ -5,6 +5,7 @@ import com.dkd.entity.PartnerEntity;
 import com.dkd.http.request.LoginReq;
 import com.dkd.http.request.PartnerUpdatePwdReq;
 import com.dkd.http.response.LoginResp;
+import com.dkd.vo.Pager;
 import com.dkd.vo.PartnerVO;
 
 import java.io.IOException;
@@ -22,6 +23,15 @@ public interface PartnerService extends IService<PartnerEntity> {
     LoginResp login(LoginReq req) throws IOException;
 
     //update-begin---author:admin ---date:20260710  for：【帝可得】合作商PC端-修改密码+信息管理功能-----------
+    /**
+     * 分页搜索合作商
+     * @param pageIndex 当前页码
+     * @param pageSize 每页数量
+     * @param name 合作商名称（可选）
+     * @return
+     */
+    Pager<PartnerVO> search(long pageIndex, long pageSize, String name);
+
     /**
      * 修改密码
      * @param id 合作商ID

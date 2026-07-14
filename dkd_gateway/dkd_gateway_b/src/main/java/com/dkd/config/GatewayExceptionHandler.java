@@ -32,7 +32,7 @@ public class GatewayExceptionHandler implements WebExceptionHandler {
             }
             cause = cause.getCause();
         }
-        return null;
+        return Mono.error(ex);
     }
 
     private Mono<Void> writeResponse(ServerHttpResponse response, HttpStatus status, String message) {
