@@ -15,20 +15,12 @@ module.exports = {
       errors: true
     },
     proxy: {
-      // vm-service 直连本机（网关异常时仍可访问商圈/点位等接口）
-      [process.env.VUE_APP_BASE_API + '/api/vm-service']: {
-        target: 'http://127.0.0.1:9004',
-        changeOrigin: true,
-        pathRewrite: {
-          ['^' + process.env.VUE_APP_BASE_API + '/api/vm-service']: ''
-        }
-      },
       [process.env.VUE_APP_BASE_API]: {
         target: process.env.VUE_APP_BACK_API,
         changeOrigin: true, // needed for virtual hosted sites
         ws: true, // proxy websockets
         pathRewrite: {
-          ['^' + process.env.VUE_APP_BASE_API+'/api']: ''
+          ['^' + process.env.VUE_APP_BASE_API + '/api']: ''
         }
       }
     }

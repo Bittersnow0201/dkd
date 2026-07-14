@@ -36,21 +36,6 @@ export const searchOrder = (params: OrderPageModelView) =>
     params
   })
 
-// 保留dev分支原有详情、退款接口
-export const getOrderDetail = (orderNo: string) =>
-  request({
-    url: `/api/order-service/order/${orderNo}`,
-    method: 'get'
-  })
-
-export const refundOrder = (orderNo: string, cancelDesc?: string) =>
-  request({
-    url: `/api/order-service/order/refund/${orderNo}`,
-    method: 'put',
-    params: { cancelDesc }
-  })
-
-// 使用你分支的统计接口地址
 export const getOrderCollect = (data: any) =>
   request({
     url: `/orderService/order/collect/${data.start}/${data.end}`,
