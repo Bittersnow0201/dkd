@@ -14,10 +14,6 @@
     <packaging>jar</packaging>
 
     <dependencies>
-        <dependency>
-            <groupId>cn.elegent</groupId>
-            <artifactId>elegent-token-gateway</artifactId>
-            <version>1.0.0</version>
-        </dependency>
+        <!-- TokenFilter 初始化异常，暂时移除 -->
     </dependencies>
 </project>

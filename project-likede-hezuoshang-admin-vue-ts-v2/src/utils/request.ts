@@ -20,16 +20,16 @@ instance.interceptors.request.use(config => {
   }
   if (process.env.NODE_ENV !== 'production') {
     const baseURL = 'development'
-    config.headers.Authorization = store.state.token ? store.state.token : Cookies.get('creditechToken')
+    config.headers.access_token = store.state.token ? store.state.token : Cookies.get('creditechToken')
     if (baseURL.startsWith('http')) {
       config.baseURL = 'localhttp'
-      config.headers.Authorization = store.state.token ? store.state.token : Cookies.get('creditechToken')
+      config.headers.access_token = store.state.token ? store.state.token : Cookies.get('creditechToken')
       config.headers.localhttp = baseURL + (config.url || '').replace('/services', '/service')
     } else {
       config.baseURL = baseURL
     }
   }
-  config.headers.Authorization = store.state.token ? store.state.token : Cookies.get('creditechToken')
+  config.headers.access_token = store.state.token ? store.state.token : Cookies.get('creditechToken')
   config.hideLoading = showLoading(Symbol('request'))
   return config
 })

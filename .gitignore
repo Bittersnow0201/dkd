@@ -35,3 +35,6 @@ generatorConfig.xml
 third-party/nacos/derby.log
 third-party/nacos/data/
 third-party/nacos/work/
+
+# nemu安卓模拟器完整目录
+emulator/nemu/
