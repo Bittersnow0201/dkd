@@ -9,3 +9,13 @@ spring:
     host: 192.168.200.128
     port: 6379
     database: 0
+
+elegent:
+  token:
+    header:
+      access:
+        accessName: access_token
+    ignore:
+      urls: /oauth/,/user-service/user/imageCode/,/user-service/user/login,/user-service/code/,/user-service/partner/login,/user-service/role/,/vm-service/
+    verify:
+      secret: abcdefghijklmnop

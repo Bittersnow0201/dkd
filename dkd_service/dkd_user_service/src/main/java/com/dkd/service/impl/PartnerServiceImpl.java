@@ -2,8 +2,10 @@ package com.dkd.service.impl;
 
 import cn.elegent.token.dto.RefreshDTO;
 import cn.elegent.token.refresh.service.TokenService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.dkd.config.constant.LoginType;
 import com.dkd.dao.PartnerDao;
@@ -14,6 +16,7 @@ import com.dkd.http.request.PartnerUpdatePwdReq;
 import com.dkd.http.response.LoginResp;
 import com.dkd.service.PartnerService;
 import com.dkd.utils.BCrypt;
+import com.dkd.vo.Pager;
 import com.dkd.vo.PartnerVO;
 import com.google.common.base.Strings;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +29,7 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @author Administrator
@@ -84,6 +88,38 @@ public class PartnerServiceImpl extends ServiceImpl<PartnerDao, PartnerEntity> i
     }
 
     //update-begin---author:admin ---date:20260710  for：【帝可得】合作商PC端-修改密码+信息管理功能-----------
+    @Override
+    public Pager<PartnerVO> search(long pageIndex, long pageSize, String name) {
+        Page<PartnerEntity> page = new Page<>(pageIndex, pageSize);
+        // 构建查询条件
+        LambdaQueryWrapper<PartnerEntity> wrapper = Wrappers.<PartnerEntity>lambdaQuery();
+        if (!Strings.isNullOrEmpty(name)) {
+            wrapper.like(PartnerEntity::getName, name);
+        }
+        wrapper.orderByAsc(PartnerEntity::getId);
+
+        // 执行分页查询
+        Page<PartnerEntity> resultPage = this.page(page, wrapper);
+
+        // 转换为VO
+        List<PartnerVO> voList = resultPage.getRecords().stream()
+                .map(entity -> {
+                    PartnerVO vo = new PartnerVO();
+                    BeanUtils.copyProperties(entity, vo);
+                    return vo;
+                })
+                .collect(Collectors.toList());
+
+        // 构建分页结果
+        Pager<PartnerVO> pager = new Pager<>();
+        pager.setPageIndex(resultPage.getCurrent());
+        pager.setPageSize(resultPage.getSize());
+        pager.setTotalCount(resultPage.getTotal());
+        pager.setCurrentPageRecords(voList);
+
+        return pager;
+    }
+
     @Override
     public Boolean updatePwd(Integer id, PartnerUpdatePwdReq req) {
         PartnerEntity partner = this.getById(id);
