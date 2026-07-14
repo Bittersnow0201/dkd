@@ -13,12 +13,12 @@ request.interceptors.request.use(
   config => {
     // Add X-Access-Token header to every request, you can add other custom headers here
     if (UserModule.token) {
-      config.headers['access_token'] = UserModule.token
+      config.headers['accessToken'] = UserModule.token
     }
     return config
   },
   error => {
-    Promise.reject(error)
+    return Promise.reject(error)
   }
 )
 
@@ -27,7 +27,7 @@ request.interceptors.response.use(
   response => response,
   error => {
     // Status Code 500
-    if (error.response.status === 500) {
+    if (error.response?.status === 500) {
       Message({
         message: error.response.data,
         type: 'error',
@@ -39,11 +39,10 @@ request.interceptors.response.use(
     // Status Code 404, 503...
     const message = '服务器开小差了，请稍后重试'
     Message({
-      message: message, // error.response.statusText,
+      message: message,
       type: 'error',
       duration: 5 * 1000
     })
-    // eslint-disable-next-line prefer-promise-reject-errors
     return Promise.reject(message)
   }
 )

@@ -192,7 +192,7 @@
 
 <script lang="ts">
 import { Component, Vue, Watch } from 'vue-property-decorator'
-import { Route } from 'vue-router'
+import { Route } from '@/types/vue-router'
 import Pagination from '@/components/pagination/index.vue'
 import { ElForm } from 'element-ui/types/form'
 import PrimaryButton2 from '@/components/buttons/primary-button2.vue'
