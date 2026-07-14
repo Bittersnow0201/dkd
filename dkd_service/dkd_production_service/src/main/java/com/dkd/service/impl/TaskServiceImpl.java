@@ -215,6 +215,11 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
         return vo;
     }
 
+    @Override
+    public List<TaskTypeEntity> getTaskTypeList() {
+        return taskTypeDao.selectList(null);
+    }
+
     /**
      * 生成工单编号: TK + yyyyMMddHHmmss + 4位随机数
      */

@@ -3,6 +3,7 @@ package com.dkd.http.controller;
 import com.dkd.config.constant.TaskStatus;
 import com.dkd.entity.TaskEntity;
 import com.dkd.entity.TaskStatusEntity;
+import com.dkd.entity.TaskTypeEntity;
 import com.dkd.http.request.CreateTaskReq;
 import com.dkd.http.request.TaskSearchRequest;
 import com.dkd.service.JobService;
@@ -75,6 +76,14 @@ public class TaskController {
     @PostMapping("/autoSupplyConfig")
     public boolean autoSupplyConfig(@RequestBody Map<String, Integer> config) {
         return jobService.updateAlertValue(config.get("alertValue"));
+    }
+
+    /**
+     * 工单类型列表
+     */
+    @GetMapping("/taskType/list")
+    public List<TaskTypeEntity> taskTypeList() {
+        return taskService.getTaskTypeList();
     }
 
 

@@ -87,6 +87,13 @@ export default new Router({
       },
       children: [
         {
+          path: 'business-type',
+          component: () => import('@/views/business-type/index.vue'),
+          meta: {
+            title: '商圈管理'
+          }
+        },
+        {
           path: 'region',
           component: () => import('@/views/region/index.vue'),
           meta: {

@@ -2,10 +2,13 @@ package com.dkd.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.dkd.entity.TaskEntity;
+import com.dkd.entity.TaskTypeEntity;
 import com.dkd.http.request.CreateTaskReq;
 import com.dkd.http.request.TaskSearchRequest;
 import com.dkd.vo.Pager;
 import com.dkd.vo.TaskVO;
+
+import java.util.List;
 
 public interface TaskService extends IService<TaskEntity> {
 
@@ -31,4 +34,10 @@ public interface TaskService extends IService<TaskEntity> {
      * @return
      */
     TaskVO taskInfo(Long taskId);
+
+    /**
+     * 获取工单类型列表
+     * @return
+     */
+    List<TaskTypeEntity> getTaskTypeList();
 }

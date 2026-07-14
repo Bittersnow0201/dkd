@@ -66,7 +66,7 @@ export const getAllTaskStatus = () =>
 
 export const getTaskTypeList = () =>
   request({
-    url: '/api/task-service/taskType/list',
+    url: '/api/task-service/task/taskType/list',
     method: 'get'
   })
 

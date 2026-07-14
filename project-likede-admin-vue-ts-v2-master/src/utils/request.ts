@@ -27,7 +27,7 @@ request.interceptors.response.use(
   response => response,
   error => {
     // Status Code 500
-    if (error.response?.status === 500) {
+    if (error.response && error.response.status === 500) {
       Message({
         message: error.response.data,
         type: 'error',
