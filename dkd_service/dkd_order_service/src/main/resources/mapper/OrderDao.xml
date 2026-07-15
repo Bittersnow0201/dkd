@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dkd.dao.OrderDao">
+
+    <!-- 订单总数 -->
+    <select id="countOrders" resultType="java.lang.Long">
+        SELECT COALESCE(COUNT(*), 0)
+        FROM tb_order
+        WHERE create_time &gt;= #{start}
+          AND create_time &lt;= #{end}
+        <if test="partnerId != null">
+          AND owner_id = #{partnerId}
+        </if>
+        <if test="innerCode != null and innerCode != ''">
+          AND inner_code = #{innerCode}
+        </if>
+    </select>
+
+    <!-- 订单总金额（分） -->
+    <select id="sumOrderAmount" resultType="java.lang.Long">
+        SELECT COALESCE(SUM(amount), 0)
+        FROM tb_order
+        WHERE create_time &gt;= #{start}
+          AND create_time &lt;= #{end}
+        <if test="partnerId != null">
+          AND owner_id = #{partnerId}
+        </if>
+        <if test="innerCode != null and innerCode != ''">
+          AND inner_code = #{innerCode}
+        </if>
+    </select>
+
+    <!-- 分成总金额（分） -->
+    <select id="sumTotalBill" resultType="java.lang.Long">
+        SELECT COALESCE(SUM(bill), 0)
+        FROM tb_order
+        WHERE create_time &gt;= #{start}
+          AND create_time &lt;= #{end}
+        <if test="partnerId != null">
+          AND owner_id = #{partnerId}
+        </if>
+        <if test="innerCode != null and innerCode != ''">
+          AND inner_code = #{innerCode}
+        </if>
+    </select>
+
+    <!-- 合作商分成汇总分页查询 -->
+    <select id="partnerCollect" resultType="com.dkd.vo.PartnerCollectVO">
+        SELECT
+            DATE(o.create_time) AS date,
+            p.name AS ownerName,
+            p.ratio AS ratio,
+            COALESCE(SUM(o.amount), 0) AS orderTotalMoney,
+            COUNT(*) AS orderCount,
+            COALESCE(SUM(o.bill), 0) AS totalBill
+        FROM lkd_order.tb_order o
+        LEFT JOIN lkd_user.tb_partner p ON o.owner_id = p.id
+        WHERE o.create_time &gt;= #{start}
+          AND o.create_time &lt;= #{end}
+        <if test="partnerName != null and partnerName != ''">
+          AND p.name LIKE CONCAT('%', #{partnerName}, '%')
+        </if>
+        GROUP BY DATE(o.create_time), o.owner_id, p.name, p.ratio
+        ORDER BY DATE(o.create_time) DESC, o.owner_id
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <!-- 合作商分成汇总总数 -->
+    <select id="partnerCollectCount" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM (
+            SELECT o.owner_id
+            FROM lkd_order.tb_order o
+            LEFT JOIN lkd_user.tb_partner p ON o.owner_id = p.id
+            WHERE o.create_time &gt;= #{start}
+              AND o.create_time &lt;= #{end}
+            <if test="partnerName != null and partnerName != ''">
+              AND p.name LIKE CONCAT('%', #{partnerName}, '%')
+            </if>
+            GROUP BY DATE(o.create_time), o.owner_id
+        ) t
+    </select>
+
+    <!-- 汇总统计：订单数、收入、分成 -->
+    <select id="summary" resultType="com.dkd.vo.ReportSummaryVO">
+        SELECT
+            COALESCE(COUNT(*), 0) AS orderCount,
+            COALESCE(SUM(amount), 0) AS orderAmount,
+            COALESCE(SUM(bill), 0) AS totalBill
+        FROM tb_order
+        WHERE create_time &gt;= #{start}
+          AND create_time &lt;= #{end}
+        <if test="partnerId != null">
+          AND owner_id = #{partnerId}
+        </if>
+        <if test="innerCode != null and innerCode != ''">
+          AND inner_code = #{innerCode}
+        </if>
+    </select>
+
+    <!-- 商品销售 TopN -->
+    <select id="skuTop" resultType="com.dkd.vo.SkuTopVO">
+        SELECT
+            sku_name AS skuName,
+            COUNT(*) AS count
+        FROM tb_order
+        WHERE create_time &gt;= #{start}
+          AND create_time &lt;= #{end}
+        GROUP BY sku_name
+        ORDER BY count DESC
+        LIMIT #{topValue}
+    </select>
+
+    <!-- 地区销售额汇总 -->
+    <select id="regionCollect" resultType="com.dkd.vo.ChartVO">
+        SELECT
+            COALESCE(region_name, '未知') AS xAxis,
+            COALESCE(SUM(amount), 0) AS series
+        FROM tb_order
+        WHERE create_time &gt;= #{start}
+          AND create_time &lt;= #{end}
+        GROUP BY region_name
+        ORDER BY series DESC
+    </select>
+
+    <!-- 按日销售额统计 -->
+    <select id="amountCollectByDay" resultType="com.dkd.vo.ChartVO">
+        SELECT
+            DATE_FORMAT(create_time, '%Y-%m-%d') AS xAxis,
+            COALESCE(SUM(amount), 0) AS series
+        FROM tb_order
+        WHERE create_time &gt;= #{start}
+          AND create_time &lt;= #{end}
+        GROUP BY DATE_FORMAT(create_time, '%Y-%m-%d')
+        ORDER BY xAxis
+    </select>
+
+    <!-- 按月销售额统计 -->
+    <select id="amountCollectByMonth" resultType="com.dkd.vo.ChartVO">
+        SELECT
+            DATE_FORMAT(create_time, '%Y-%m') AS xAxis,
+            COALESCE(SUM(amount), 0) AS series
+        FROM tb_order
+        WHERE create_time &gt;= #{start}
+          AND create_time &lt;= #{end}
+        GROUP BY DATE_FORMAT(create_time, '%Y-%m')
+        ORDER BY xAxis
+    </select>
+
+</mapper>

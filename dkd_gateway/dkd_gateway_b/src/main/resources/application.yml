@@ -5,6 +5,35 @@ spring:
         locator:
           enabled: true
           lowerCaseServiceId: true
+      routes:
+        - id: status-service
+          uri: lb://vm-service
+          predicates:
+            - Path=/status-service/**
+          filters:
+            - StripPrefix=1
+        # 小程序API路由 (microapp-api前缀)
+        - id: microapp-order
+          uri: lb://order-service
+          predicates:
+            - Path=/microapp-api/order/**
+          filters:
+            - StripPrefix=1
+        - id: microapp-vm
+          uri: lb://vm-service
+          predicates:
+            - Path=/microapp-api/vm/**
+          filters:
+            - StripPrefix=1
+        # 屏幕端直接路由（无前缀）
+        - id: screen-order
+          uri: lb://order-service
+          predicates:
+            - Path=/order/**
+        - id: screen-vm
+          uri: lb://vm-service
+          predicates:
+            - Path=/vm/**
   redis:
     host: 192.168.200.128
     port: 6379
@@ -16,6 +45,6 @@ elegent:
       access:
         accessName: access_token
     ignore:
-      urls: /oauth/,/user-service/user/imageCode/,/user-service/user/login,/user-service/code/,/user-service/partner/login,/user-service/role/,/vm-service/
+      urls: /oauth/,/user-service/user/imageCode/,/user-service/user/login,/user-service/code/,/user-service/partner/login,/user-service/role/,/vm-service/,/status-service/,/microapp-api/,/vm/,/order/
     verify:
       secret: abcdefghijklmnop
