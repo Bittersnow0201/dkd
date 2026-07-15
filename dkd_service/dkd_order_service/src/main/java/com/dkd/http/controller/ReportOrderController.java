@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 工作台
  */
 @RestController
-@RequestMapping("/report")
+@RequestMapping("/workbench")
 @RequiredArgsConstructor
 @Slf4j
 public class ReportOrderController {

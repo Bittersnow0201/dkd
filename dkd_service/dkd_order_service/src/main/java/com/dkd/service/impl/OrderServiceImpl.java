@@ -405,34 +405,6 @@ public class OrderServiceImpl extends ServiceImpl<OrderDao, OrderEntity> impleme
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean cancelPay(String orderNo, String type) {
-        if (orderNo == null || orderNo.trim().isEmpty()) {
-            log.warn("cancelPay: 订单号为空");
-            return false;
-        }
-
-        OrderEntity order = this.lambdaQuery().eq(OrderEntity::getOrderNo, orderNo).one();
-        if (order == null) {
-            log.warn("cancelPay: 订单不存在, orderNo: {}", orderNo);
-            return false;
-        }
-
-        if (!order.getPayStatus().equals(PayStatus.PAY_STATUS_NOPAY)) {
-            log.warn("cancelPay: 订单已支付，无法取消, orderNo: {}", orderNo);
-            return false;
-        }
-        if (OrderStatus.ORDER_STATUS_INVALID.equals(order.getStatus())) {
-            log.warn("cancelPay: 订单已取消，无需重复操作, orderNo: {}", orderNo);
-            return false;
-        }
-
-        order.setStatus(OrderStatus.ORDER_STATUS_INVALID);
-        order.setCancelDesc("支付超时取消");
-        return updateById(order);
-    }
-
-    @Override
-    @Transactional(rollbackFor = Exception.class)
     public PayUrlVO requestPay(RequestPayReq req, String type, String requestId) {
         if (req == null || req.getSkuId() == null) {
             log.warn("requestPay: 请求参数为空");

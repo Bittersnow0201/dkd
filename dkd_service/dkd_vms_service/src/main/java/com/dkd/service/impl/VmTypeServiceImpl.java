@@ -26,6 +26,18 @@ public class VmTypeServiceImpl
     }
 
     @Override
+    public boolean delete(Integer typeId) {
+        if (typeId == null) {
+            throw new LogicException("类型Id不能为空");
+        }
+        VmTypeEntity entity = this.getById(typeId);
+        if (entity == null) {
+            throw new LogicException("售货机类型不存在");
+        }
+        return this.removeById(typeId);
+    }
+
+    @Override
     public VmTypeEntity getDetail(Integer typeId) {
         if (typeId == null) {
             throw new LogicException("类型Id不能为空");

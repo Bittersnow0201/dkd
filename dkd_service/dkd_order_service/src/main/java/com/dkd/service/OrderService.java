@@ -78,13 +78,4 @@ public interface OrderService extends IService<OrderEntity> {
      * @return 支付二维码URL
      */
     PayUrlVO miniProgramPay(RequestPayReq req);
-
-    /**
-     * 取消支付（支付超时）
-     *
-     * @param orderNo 订单编号
-     * @param type    支付类型
-     * @return 是否成功
-     */
-    boolean cancelPay(String orderNo, String type);
 }

@@ -17,7 +17,7 @@ import java.util.Collections;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/order")
+@RequestMapping("/screen")
 @RequiredArgsConstructor
 @Slf4j
 public class ScreenOrderController {
@@ -43,21 +43,4 @@ public class ScreenOrderController {
         return orderService.miniProgramPay(req);
     }
 
-    /**
-     * 取消支付（支付超时）
-     */
-    @GetMapping("/cancelPay/{orderNo}/{type}")
-    public boolean cancelPay(@PathVariable String orderNo, @PathVariable String type) {
-        return orderService.cancelPay(orderNo, type);
-    }
-
-    /**
-     * 获取微信openId（模拟）
-     */
-    @GetMapping("/openid/{code}")
-    public Map<String, String> getOpenId(@PathVariable String code) {
-        // 模拟返回openId（实际项目需调用微信 jscode2session 接口）
-        String mockOpenId = "mock_openid_" + code;
-        return Collections.singletonMap("data", mockOpenId);
-    }
 }
