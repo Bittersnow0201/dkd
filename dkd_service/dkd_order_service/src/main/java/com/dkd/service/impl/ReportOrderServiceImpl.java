@@ -3,14 +3,16 @@ package com.dkd.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.dkd.dao.OrderDao;
+import com.dkd.config.constant.PayStatus;
 import com.dkd.dao.ReportOrderDao;
 import com.dkd.entity.OrderCollectEntity;
 import com.dkd.entity.OrderEntity;
+import com.dkd.service.OrderService;
 import com.dkd.service.ReportOrderService;
 import com.dkd.vo.BarCharVO;
 import com.dkd.vo.WeekReportVO;
 import com.google.common.base.Strings;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -23,42 +25,25 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 @Slf4j
 public class ReportOrderServiceImpl extends ServiceImpl<ReportOrderDao,
         OrderCollectEntity> implements ReportOrderService {
 
-    private final OrderDao orderDao;
+    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final DateTimeFormatter DATETIME_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    public ReportOrderServiceImpl(OrderDao orderDao) {
-        this.orderDao = orderDao;
-    }
+    private final OrderService orderService;
 
     @Override
     public BarCharVO collectReport(String partnerId, String startStr, String endStr) {
         BarCharVO vo = new BarCharVO();
+        int ownerId = parseOwnerId(partnerId);
+        if (ownerId <= 0) return vo;
 
-        // 参数校验
-        if (partnerId == null || partnerId.trim().isEmpty()) {
-            log.warn("collectReport: 合作商ID为空");
-            return vo;
-        }
-        int ownerId;
-        try {
-            ownerId = Integer.parseInt(partnerId);
-        } catch (NumberFormatException e) {
-            log.warn("collectReport: 无效的合作商ID: {}", partnerId);
-            return vo;
-        }
-
-        LocalDate startDate;
-        LocalDate endDate;
-        try {
-            startDate = LocalDate.parse(startStr, DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-            endDate = LocalDate.parse(endStr, DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-        } catch (Exception e) {
-            log.warn("collectReport: 无效的日期范围: {} ~ {}", startStr, endStr);
-            return vo;
-        }
+        LocalDate startDate = parseDate(startStr);
+        LocalDate endDate = parseDate(endStr);
+        if (startDate == null || endDate == null) return vo;
 
         List<OrderCollectEntity> records = lambdaQuery()
                 .eq(OrderCollectEntity::getOwnerId, ownerId)
@@ -67,193 +52,72 @@ public class ReportOrderServiceImpl extends ServiceImpl<ReportOrderDao,
                 .orderByAsc(OrderCollectEntity::getDate)
                 .list();
 
-        // 按天分组汇总金额
         Map<LocalDate, Long> dailySum = records.stream()
                 .collect(Collectors.groupingBy(
                         e -> e.getDate().toLocalDate(),
-                        Collectors.summingLong(OrderCollectEntity::getOrderTotalMoney)
-                ));
+                        Collectors.summingLong(OrderCollectEntity::getOrderTotalMoney)));
 
-        // 补全日期范围，没有数据的天填 0
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         for (LocalDate d = startDate; !d.isAfter(endDate); d = d.plusDays(1)) {
-            vo.getXAxis().add(d.format(formatter));
+            vo.getXAxis().add(d.format(DATE_FMT));
             vo.getSeries().add(Math.toIntExact(dailySum.getOrDefault(d, 0L)));
         }
-
         return vo;
     }
 
     @Override
     public WeekReportVO amountInfo(String partnerId, String startStr, String endStr) {
-        WeekReportVO vo = new WeekReportVO();
-
-        if (partnerId == null || partnerId.trim().isEmpty()) {
-            log.warn("amountInfo: 合作商ID为空");
-            return vo;
-        }
-        int ownerId;
-        try {
-            ownerId = Integer.parseInt(partnerId);
-        } catch (NumberFormatException e) {
-            log.warn("amountInfo: 无效的合作商ID: {}", partnerId);
-            return vo;
-        }
-
-        LocalDateTime startTime;
-        LocalDateTime endTime;
-        try {
-            DateTimeFormatter dtFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-            startTime = LocalDateTime.parse(startStr, dtFormatter);
-            endTime = LocalDateTime.parse(endStr, dtFormatter);
-        } catch (Exception e) {
-            log.warn("amountInfo: 无效的时间范围: {} ~ {}", startStr, endStr);
-            return vo;
-        }
-
-        // 当前周期营收
-        long currentAmount = sumAmountFromCollect(String.valueOf(ownerId), startTime, endTime);
-
-        // 上一周期（相同时长）
-        long durationSeconds = ChronoUnit.SECONDS.between(startTime, endTime);
-        LocalDateTime prevStart = startTime.minusSeconds(durationSeconds);
-        LocalDateTime prevEnd = startTime;
-        long prevAmount = sumAmountFromCollect(String.valueOf(ownerId), prevStart, prevEnd);
-
-        vo.setCurrentAmount(String.valueOf(currentAmount));
-
-        if (prevAmount == 0) {
-            vo.setPercent(currentAmount > 0 ? "100" : "0");
-        } else {
-            double pct = ((double) (currentAmount - prevAmount) / prevAmount) * 100;
-            vo.setPercent(String.format("%.2f", pct));
-        }
-
-        return vo;
+        return computeWeekReport(partnerId, startStr, endStr,
+                (ownerId, start, end) -> sumAmountFromCollect(String.valueOf(ownerId), start, end));
     }
 
     @Override
     public WeekReportVO orderCountInfo(String partnerId, String startStr, String endStr) {
-        WeekReportVO vo = new WeekReportVO();
-
-        // 参数校验
-        if (partnerId == null || partnerId.trim().isEmpty()) {
-            log.warn("orderCountInfo: 合作商ID为空");
-            return vo;
-        }
-        int ownerId;
-        try {
-            ownerId = Integer.parseInt(partnerId);
-        } catch (NumberFormatException e) {
-            log.warn("orderCountInfo: 无效的合作商ID: {}", partnerId);
-            return vo;
-        }
-
-        LocalDateTime startTime;
-        LocalDateTime endTime;
-        try {
-            DateTimeFormatter dtFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-            startTime = LocalDateTime.parse(startStr, dtFormatter);
-            endTime = LocalDateTime.parse(endStr, dtFormatter);
-        } catch (Exception e) {
-            log.warn("orderCountInfo: 无效的时间范围: {} ~ {}", startStr, endStr);
-            return vo;
-        }
-
-        // 当前周期订单数
-        int currentCount = sumOrderCount(ownerId, startTime, endTime);
-
-        // 上一周期（相同时长）
-        long durationSeconds = ChronoUnit.SECONDS.between(startTime, endTime);
-        LocalDateTime prevStart = startTime.minusSeconds(durationSeconds);
-        LocalDateTime prevEnd = startTime;
-        int prevCount = sumOrderCount(ownerId, prevStart, prevEnd);
-
-        vo.setCurrentAmount(String.valueOf(currentCount));
-
-        // 计算环比百分比
-        if (prevCount == 0) {
-            vo.setPercent(currentCount > 0 ? "100" : "0");
-        } else {
-            double pct = ((double) (currentCount - prevCount) / prevCount) * 100;
-            vo.setPercent(String.format("%.2f", pct));
-        }
-
-        return vo;
+        return computeWeekReport(partnerId, startStr, endStr,
+                (ownerId, start, end) -> (long) sumOrderCount(ownerId, start, end));
     }
 
     @Override
     public Long orderAmount(String partnerId, String startStr, String endStr, String innerCode) {
-        LocalDateTime startTime;
-        LocalDateTime endTime;
-        try {
-            DateTimeFormatter dtFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-            startTime = LocalDateTime.parse(startStr, dtFormatter);
-            endTime = LocalDateTime.parse(endStr, dtFormatter);
-        } catch (Exception e) {
-            log.warn("orderAmount: 无效的时间范围: {} ~ {}", startStr, endStr);
-            return 0L;
-        }
+        LocalDateTime[] range = parseDateTimeRange(startStr, endStr);
+        if (range == null) return 0L;
 
         if (!Strings.isNullOrEmpty(innerCode)) {
-            // 按售货机编号查询 tb_order
-            return sumAmountFromOrders(partnerId, innerCode, startTime, endTime);
+            return sumAmountFromOrders(partnerId, innerCode, range[0], range[1]);
         }
-
-        // 按合作商查询 tb_order_collect
-        return sumAmountFromCollect(partnerId, startTime, endTime);
+        return sumAmountFromCollect(partnerId, range[0], range[1]);
     }
 
     @Override
     public Long orderCount(String partnerId, String startStr, String endStr, String innerCode) {
-        LocalDateTime startTime;
-        LocalDateTime endTime;
-        try {
-            DateTimeFormatter dtFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-            startTime = LocalDateTime.parse(startStr, dtFormatter);
-            endTime = LocalDateTime.parse(endStr, dtFormatter);
-        } catch (Exception e) {
-            log.warn("orderCount: 无效的时间范围: {} ~ {}", startStr, endStr);
-            return 0L;
-        }
+        LocalDateTime[] range = parseDateTimeRange(startStr, endStr);
+        if (range == null) return 0L;
 
         if (!Strings.isNullOrEmpty(innerCode)) {
-            // 按售货机编号查询 tb_order
             LambdaQueryWrapper<OrderEntity> wrapper = Wrappers.lambdaQuery();
             wrapper.eq(OrderEntity::getInnerCode, innerCode);
-            wrapper.eq(OrderEntity::getPayStatus, 1);
+            wrapper.eq(OrderEntity::getPayStatus, PayStatus.PAY_STATUS_PAYED);
             if (!Strings.isNullOrEmpty(partnerId)) {
                 wrapper.eq(OrderEntity::getOwnerId, Integer.parseInt(partnerId));
             }
-            wrapper.ge(OrderEntity::getCreateTime, startTime);
-            wrapper.le(OrderEntity::getCreateTime, endTime);
-            return (long) orderDao.selectCount(wrapper);
+            wrapper.ge(OrderEntity::getCreateTime, range[0]);
+            wrapper.le(OrderEntity::getCreateTime, range[1]);
+            return (long) orderService.count(wrapper);
         }
 
-        // 按合作商查询 tb_order_collect
         LambdaQueryWrapper<OrderCollectEntity> wrapper = Wrappers.lambdaQuery();
         if (!Strings.isNullOrEmpty(partnerId)) {
             wrapper.eq(OrderCollectEntity::getOwnerId, Integer.parseInt(partnerId));
         }
-        wrapper.ge(OrderCollectEntity::getDate, startTime);
-        wrapper.le(OrderCollectEntity::getDate, endTime);
-        List<OrderCollectEntity> list = baseMapper.selectList(wrapper);
-        return list.stream().mapToLong(OrderCollectEntity::getOrderCount).sum();
+        wrapper.ge(OrderCollectEntity::getDate, range[0]);
+        wrapper.le(OrderCollectEntity::getDate, range[1]);
+        return baseMapper.selectList(wrapper).stream()
+                .mapToLong(OrderCollectEntity::getOrderCount).sum();
     }
 
     @Override
     public List<OrderCollectEntity> top12Collect(String partnerId) {
-        if (partnerId == null || partnerId.trim().isEmpty()) {
-            log.warn("top12Collect: 合作商ID为空");
-            return Collections.emptyList();
-        }
-        int ownerId;
-        try {
-            ownerId = Integer.parseInt(partnerId);
-        } catch (NumberFormatException e) {
-            log.warn("top12Collect: 无效的合作商ID: {}", partnerId);
-            return Collections.emptyList();
-        }
+        int ownerId = parseOwnerId(partnerId);
+        if (ownerId <= 0) return Collections.emptyList();
 
         return lambdaQuery()
                 .eq(OrderCollectEntity::getOwnerId, ownerId)
@@ -262,26 +126,88 @@ public class ReportOrderServiceImpl extends ServiceImpl<ReportOrderDao,
                 .list();
     }
 
-    /**
-     * 从 tb_order 汇总支付金额（支持按 innerCode 筛选）
-     */
+    // ========== 抽取的公共方法 ==========
+
+    private int parseOwnerId(String partnerId) {
+        if (partnerId == null || partnerId.trim().isEmpty()) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(partnerId);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    private LocalDate parseDate(String dateStr) {
+        try {
+            return LocalDate.parse(dateStr, DATE_FMT);
+        } catch (Exception e) {
+            log.warn("无效的日期: {}", dateStr);
+            return null;
+        }
+    }
+
+    private LocalDateTime[] parseDateTimeRange(String startStr, String endStr) {
+        try {
+            return new LocalDateTime[]{
+                    LocalDateTime.parse(startStr, DATETIME_FMT),
+                    LocalDateTime.parse(endStr, DATETIME_FMT)
+            };
+        } catch (Exception e) {
+            log.warn("无效的时间范围: {} ~ {}", startStr, endStr);
+            return null;
+        }
+    }
+
+    private WeekReportVO computeWeekReport(String partnerId, String startStr, String endStr,
+                                           ValueComputer computer) {
+        WeekReportVO vo = new WeekReportVO();
+        int ownerId = parseOwnerId(partnerId);
+        if (ownerId <= 0) return vo;
+
+        LocalDateTime[] range = parseDateTimeRange(startStr, endStr);
+        if (range == null) return vo;
+
+        long current = computer.compute(ownerId, range[0], range[1]);
+        long durationSeconds = ChronoUnit.SECONDS.between(range[0], range[1]);
+        long previous = computer.compute(ownerId, range[0].minusSeconds(durationSeconds), range[0]);
+
+        vo.setCurrentAmount(String.valueOf(current));
+        setPercent(vo, current, previous);
+        return vo;
+    }
+
+    private void setPercent(WeekReportVO vo, long current, long previous) {
+        if (previous == 0) {
+            vo.setPercent(current > 0 ? "100" : "0");
+        } else {
+            double pct = ((double) (current - previous) / previous) * 100;
+            vo.setPercent(String.format("%.2f", pct));
+        }
+    }
+
+    @FunctionalInterface
+    private interface ValueComputer {
+        long compute(int ownerId, LocalDateTime start, LocalDateTime end);
+    }
+
+    // ========== 数据查询方法 ==========
+
     private long sumAmountFromOrders(String partnerId, String innerCode, LocalDateTime start, LocalDateTime end) {
         LambdaQueryWrapper<OrderEntity> wrapper = Wrappers.lambdaQuery();
         wrapper.eq(OrderEntity::getInnerCode, innerCode);
-        wrapper.eq(OrderEntity::getPayStatus, 1); // 已支付
+        wrapper.eq(OrderEntity::getPayStatus, PayStatus.PAY_STATUS_PAYED);
         if (!Strings.isNullOrEmpty(partnerId)) {
             wrapper.eq(OrderEntity::getOwnerId, Integer.parseInt(partnerId));
         }
         wrapper.ge(OrderEntity::getCreateTime, start);
         wrapper.le(OrderEntity::getCreateTime, end);
 
-        List<OrderEntity> list = orderDao.selectList(wrapper);
-        return list.stream().mapToLong(o -> o.getAmount() != null ? o.getAmount() : 0).sum();
+        return orderService.list(wrapper).stream()
+                .mapToLong(o -> o.getAmount() != null ? o.getAmount() : 0).sum();
     }
 
-    /**
-     * 从 tb_order_collect 汇总营收金额
-     */
     private long sumAmountFromCollect(String partnerId, LocalDateTime start, LocalDateTime end) {
         LambdaQueryWrapper<OrderCollectEntity> wrapper = Wrappers.lambdaQuery();
         if (!Strings.isNullOrEmpty(partnerId)) {
@@ -290,19 +216,16 @@ public class ReportOrderServiceImpl extends ServiceImpl<ReportOrderDao,
         wrapper.ge(OrderCollectEntity::getDate, start);
         wrapper.le(OrderCollectEntity::getDate, end);
 
-        List<OrderCollectEntity> list = baseMapper.selectList(wrapper);
-        return list.stream().mapToLong(OrderCollectEntity::getOrderTotalMoney).sum();
+        return baseMapper.selectList(wrapper).stream()
+                .mapToLong(OrderCollectEntity::getOrderTotalMoney).sum();
     }
 
-    /**
-     * 查询指定合作商在时间范围内的订单总数
-     */
     private int sumOrderCount(int ownerId, LocalDateTime start, LocalDateTime end) {
-        List<OrderCollectEntity> records = lambdaQuery()
+        return lambdaQuery()
                 .eq(OrderCollectEntity::getOwnerId, ownerId)
                 .ge(OrderCollectEntity::getDate, start)
                 .le(OrderCollectEntity::getDate, end)
-                .list();
-        return records.stream().mapToInt(OrderCollectEntity::getOrderCount).sum();
+                .list().stream()
+                .mapToInt(OrderCollectEntity::getOrderCount).sum();
     }
 }
