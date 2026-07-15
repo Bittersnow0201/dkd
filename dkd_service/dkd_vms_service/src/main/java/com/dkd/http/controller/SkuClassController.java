@@ -29,6 +29,14 @@ public class SkuClassController {
         return skuClassService.findPage(pageIndex, pageSize, className);
     }
 
+    //update-begin---author:admin ---date:20260714  for：【帝可得】运营PC端-商品类型详情-----------
+    /** 商品类型详情 */
+    @GetMapping("/{classId}")
+    public SkuClassEntity detail(@PathVariable Integer classId) {
+        return skuClassService.getById(classId);
+    }
+    //update-end---author:admin ---date:20260714  for：【帝可得】运营PC端-商品类型详情-----------
+
     @PostMapping
     public boolean add(@RequestBody SkuClassEntity skuClass) {
         return skuClassService.save(skuClass);

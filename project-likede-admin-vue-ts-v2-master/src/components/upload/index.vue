@@ -67,8 +67,20 @@ export default class extends Vue {
   private async handleHttpRequest(options: any) {
     const formData = new FormData()
     formData.append('fileName', options.file)
-    const { data } = await fileUpload(formData)
-    this.syncImageUrl = data
+    // 先用本地预览，避免远端 MinIO 暂不可读时立刻裂图
+    const localUrl = URL.createObjectURL(options.file)
+    this.syncImageUrl = localUrl
+    try {
+      const { data } = await fileUpload(formData)
+      if (typeof data === 'string' && data) {
+        this.syncImageUrl = data.trim()
+      }
+    } catch (e) {
+      this.syncImageUrl = ''
+      throw e
+    } finally {
+      URL.revokeObjectURL(localUrl)
+    }
   }
 
   /**

@@ -348,6 +348,57 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
         return vo;
     }
 
+    //update-begin---author:admin ---date:20260715  for：【帝可得】设备详情-补货/维修次数-----------
+    @Override
+    public Integer supplyCount(String innerCode, String start, String end) {
+        return countByProductType(innerCode, start, end, TaskType.TASK_TYPE_SUPPLY);
+    }
+
+    @Override
+    public Integer repairCount(String innerCode, String start, String end) {
+        return countByProductType(innerCode, start, end, TaskType.TASK_TYPE_REPAIR);
+    }
+
+    private Integer countByProductType(String innerCode, String start, String end, Integer productTypeId) {
+        LambdaQueryWrapper<TaskEntity> qw = Wrappers.<TaskEntity>lambdaQuery()
+                .eq(TaskEntity::getProductTypeId, productTypeId);
+        if (!Strings.isNullOrEmpty(innerCode)) {
+            qw.eq(TaskEntity::getInnerCode, innerCode);
+        }
+        LocalDateTime startTime = parseDayStart(start);
+        LocalDateTime endTime = parseDayEnd(end);
+        if (startTime != null) {
+            qw.ge(TaskEntity::getCreateTime, startTime);
+        }
+        if (endTime != null) {
+            qw.le(TaskEntity::getCreateTime, endTime);
+        }
+        return Math.toIntExact(this.count(qw));
+    }
+
+    private LocalDateTime parseDayStart(String day) {
+        if (Strings.isNullOrEmpty(day)) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(day).atStartOfDay();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private LocalDateTime parseDayEnd(String day) {
+        if (Strings.isNullOrEmpty(day)) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(day).atTime(LocalTime.MAX);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+    //update-end---author:admin ---date:20260715  for：【帝可得】设备详情-补货/维修次数-----------
+
     private String generateTaskCode() {
         LocalDateTime now = LocalDateTime.now();
         String datePart = now.format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));

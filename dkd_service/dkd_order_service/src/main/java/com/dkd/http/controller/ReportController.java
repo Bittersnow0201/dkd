@@ -1,6 +1,8 @@
 package com.dkd.http.controller;
 
 import com.dkd.dao.OrderDao;
+import com.dkd.http.response.SkuCollectResp;
+import com.dkd.service.ReportService;
 import com.dkd.vo.ChartVO;
 import com.dkd.vo.Pager;
 import com.dkd.vo.PartnerCollectVO;
@@ -22,6 +24,7 @@ import java.util.*;
 public class ReportController {
 
     private final OrderDao orderDao;
+    private final ReportService reportService;
 
     /**
      * 订单总数
@@ -73,7 +76,7 @@ public class ReportController {
         long totalCount = orderDao.partnerCollectCount(partnerName, start, end);
         long offset = (pageIndex - 1) * pageSize;
 
-        java.util.List<PartnerCollectVO> records;
+        List<PartnerCollectVO> records;
         if (totalCount > 0) {
             records = orderDao.partnerCollect(partnerName, start, end, offset, pageSize);
         } else {
@@ -110,9 +113,9 @@ public class ReportController {
      * 商品销售 TopN
      */
     @GetMapping("/skuTop/{topValue}/{start}/{end}")
-    public java.util.List<SkuTopVO> skuTop(@PathVariable Integer topValue,
-                                           @PathVariable String start,
-                                           @PathVariable String end) {
+    public List<SkuTopVO> skuTop(@PathVariable Integer topValue,
+                                 @PathVariable String start,
+                                 @PathVariable String end) {
         return orderDao.skuTop(topValue, start, end);
     }
 
@@ -163,5 +166,14 @@ public class ReportController {
         result.put("xAxis", xAxis);
         result.put("series", series);
         return result;
+    }
+
+    /** 设备商品销量（月） */
+    @GetMapping("/skuCollect/{innerCode}/{start}/{end}")
+    public List<SkuCollectResp> skuCollect(
+            @PathVariable String innerCode,
+            @PathVariable String start,
+            @PathVariable String end) {
+        return reportService.skuCollect(innerCode, start, end);
     }
 }

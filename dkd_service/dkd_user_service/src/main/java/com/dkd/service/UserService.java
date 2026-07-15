@@ -4,8 +4,10 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.dkd.entity.UserEntity;
 import com.dkd.http.request.AppUpdatePwdReq;
 import com.dkd.http.request.LoginReq;
+import com.dkd.http.request.UserReq;
 import com.dkd.http.response.AppUserProfileResp;
 import com.dkd.http.response.LoginResp;
+import com.dkd.http.response.UserResp;
 import com.dkd.vo.OperatorRespVO;
 import com.dkd.vo.Pager;
 import com.dkd.vo.UserWorkVO;
@@ -56,7 +58,7 @@ public interface UserService extends IService<UserEntity> {
     List<OperatorRespVO> getRepairerList(String innerCode);
 
     /**
-     * 获取用户基本信息
+     * 获取用户基本信息（运维App端）
      * @param userId
      * @return
      */
@@ -68,4 +70,26 @@ public interface UserService extends IService<UserEntity> {
      * @return
      */
     boolean updatePassword(AppUpdatePwdReq req);
+
+    //update-begin---author:admin ---date:20260714  for：【帝可得】运营PC端-人员管理-----------
+    /**
+     * 人员搜索(列表页)
+     */
+    Pager<UserEntity> findPage(long pageIndex, long pageSize, String userName, Integer roleId, Boolean isRepair);
+
+    /**
+     * 获取用户基本信息
+     */
+    UserResp getUserInfo(Integer id);
+
+    /**
+     * 新增人员
+     */
+    boolean addUser(UserReq req);
+
+    /**
+     * 修改人员
+     */
+    boolean updateUser(Integer id, UserReq req);
+    //update-end---author:admin ---date:20260714  for：【帝可得】运营PC端-人员管理-----------
 }

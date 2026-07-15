@@ -1,7 +1,5 @@
 package com.dkd.http.controller;
 
-import com.dkd.config.constant.TaskStatus;
-import com.dkd.entity.TaskEntity;
 import com.dkd.entity.TaskStatusEntity;
 import com.dkd.entity.TaskTypeEntity;
 import com.dkd.http.request.CreateTaskReq;
@@ -66,6 +64,7 @@ public class TaskController {
         }
         return taskService.createTask(req);
     }
+
     /**
      * 工单搜索
      */
@@ -73,6 +72,7 @@ public class TaskController {
     public Pager<TaskVO> search(TaskSearchRequest req) {
         return taskService.search(req);
     }
+
     /**
      * 工单状态列表
      */
@@ -80,6 +80,7 @@ public class TaskController {
     public List<TaskStatusEntity> allTaskStatus() {
         return taskStatusService.list();
     }
+
     /**
      * 拒绝/取消工单
      */
@@ -115,6 +116,7 @@ public class TaskController {
         Integer value = jobService.getAlertValue();
         return value != null ? value : 0;
     }
+
     /**
      * 设置自动补货工单阈值
      */
@@ -179,4 +181,21 @@ public class TaskController {
         return taskService.getUserWork(req);
     }
 
+    //update-begin---author:admin ---date:20260715  for：【帝可得】设备详情-补货/维修次数-----------
+    /** 设备补货次数 */
+    @GetMapping("/supplyCount/{innerCode}/{start}/{end}")
+    public Integer supplyCount(@PathVariable String innerCode,
+                               @PathVariable String start,
+                               @PathVariable String end) {
+        return taskService.supplyCount(innerCode, start, end);
+    }
+
+    /** 设备维修次数 */
+    @GetMapping("/repairCount/{innerCode}/{start}/{end}")
+    public Integer repairCount(@PathVariable String innerCode,
+                               @PathVariable String start,
+                               @PathVariable String end) {
+        return taskService.repairCount(innerCode, start, end);
+    }
+    //update-end---author:admin ---date:20260715  for：【帝可得】设备详情-补货/维修次数-----------
 }

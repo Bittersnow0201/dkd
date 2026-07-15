@@ -161,7 +161,8 @@ export default class extends mixins(MixinTools) {
 
   private async roleList() {
     const { data } = await roleList()
-    this.roles = data
+    // 展示全部角色（含管理员）；列表页同步展示管理员，避免「新建后看不到」
+    this.roles = data || []
   }
 
   private async searchRegion() {
