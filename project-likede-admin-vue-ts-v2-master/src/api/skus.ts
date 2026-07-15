@@ -52,6 +52,12 @@ export const editSku = (skuId: string, data: SkuModelView) =>
     data
   })
 
+export const removeSku = (skuId: string) =>
+  request({
+    url: `/api/vm-service/sku/${skuId}`,
+    method: 'delete'
+  })
+
 export const skuUpload = (data: any) =>
   request({
     url: '/api/vm-service/sku/upload',

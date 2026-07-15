@@ -167,8 +167,13 @@ export default class extends mixins(MixinTools) {
    * 货道基本信息
    */
   private async getVmType() {
-    const { data } = await getVmType(this.vm.vmType)
-    this.vmType = data
+    try {
+      const { data } = await getVmType(this.vm.vmType)
+      this.vmType = data || { ...defaultVmType }
+    } catch (err) {
+      this.vmType = { ...defaultVmType }
+      console.log('getVmType err: ' + err)
+    }
   }
 
   /**
@@ -176,9 +181,15 @@ export default class extends mixins(MixinTools) {
    */
   private async channelList() {
     this.listLoading = true
-    const { data } = await channelList(this.vm.innerCode)
-    this.channels = data
-    this.listLoading = false
+    try {
+      const { data } = await channelList(this.vm.innerCode)
+      this.channels = data || []
+    } catch (err) {
+      this.channels = []
+      console.log('channelList err: ' + err)
+    } finally {
+      this.listLoading = false
+    }
   }
 
   /**

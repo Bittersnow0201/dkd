@@ -12,7 +12,9 @@ import com.google.common.base.Strings;
 import org.springframework.stereotype.Service;
 
 @Service
-public class VmTypeServiceImpl extends ServiceImpl<VmTypeDao, VmTypeEntity> implements VmTypeService {
+public class VmTypeServiceImpl
+        extends ServiceImpl<VmTypeDao, VmTypeEntity>
+        implements VmTypeService {
 
     @Override
     public Pager<VmTypeEntity> search(long pageIndex, long pageSize, String name) {
@@ -24,10 +26,14 @@ public class VmTypeServiceImpl extends ServiceImpl<VmTypeDao, VmTypeEntity> impl
     }
 
     @Override
-    public boolean delete(Integer typeId) {
-        if (this.baseMapper.countVmByTypeId(typeId) > 0) {
-            throw new LogicException("该售货机类型在使用");
+    public VmTypeEntity getDetail(Integer typeId) {
+        if (typeId == null) {
+            throw new LogicException("类型Id不能为空");
         }
-        return this.removeById(typeId);
+        VmTypeEntity entity = this.getById(typeId);
+        if (entity == null) {
+            throw new LogicException("售货机类型不存在");
+        }
+        return entity;
     }
 }

@@ -11,6 +11,16 @@ import java.util.List;
 /**
  * 运营PC端-售货机管理-设备类型管理
  */
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 @RestController
 @RequestMapping("/vmType")
 @RequiredArgsConstructor
@@ -18,7 +28,7 @@ public class VmTypeController {
 
     private final VmTypeService vmTypeService;
 
-    /** 售货机类型列表(搜索) */
+    /** 售货机类型搜索（分页） */
     @GetMapping("/search")
     public Pager<VmTypeEntity> search(
             @RequestParam(value = "pageIndex", required = false, defaultValue = "1") long pageIndex,
@@ -41,20 +51,20 @@ public class VmTypeController {
 
     /** 新增售货机类型 */
     @PostMapping
-    public boolean add(@RequestBody VmTypeEntity vmType) {
+    public boolean create(@RequestBody VmTypeEntity vmType) {
         return vmTypeService.save(vmType);
     }
 
-    /** 售货机类型修改 */
+    /** 修改售货机类型 */
     @PutMapping("/{typeId}")
     public boolean update(@PathVariable Integer typeId, @RequestBody VmTypeEntity vmType) {
         vmType.setTypeId(typeId);
         return vmTypeService.updateById(vmType);
     }
 
-    /** 售货机类型删除 */
+    /** 删除售货机类型 */
     @DeleteMapping("/{typeId}")
     public boolean delete(@PathVariable Integer typeId) {
-        return vmTypeService.delete(typeId);
+        return vmTypeService.removeById(typeId);
     }
 }

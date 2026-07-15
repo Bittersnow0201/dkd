@@ -50,15 +50,15 @@ export default class extends Vue {
     const isJPG =
       file.type === 'image/jpeg' ||
       file.type === 'image/png'
-    const isLt100KB = file.size / 1024 < 100
+    const isLt2M = file.size / 1024 / 1024 < 2
 
     if (!isJPG) {
       this.$message.error('上传图片只能是jpg/png格式')
     }
-    if (!isLt100KB) {
-      this.$message.error('上传图片大小不能超过100kb')
+    if (!isLt2M) {
+      this.$message.error('上传图片大小不能超过2MB')
     }
-    return isJPG && isLt100KB
+    return isJPG && isLt2M
   }
 
   /**

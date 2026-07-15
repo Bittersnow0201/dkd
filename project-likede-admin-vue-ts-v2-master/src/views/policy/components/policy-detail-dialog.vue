@@ -20,7 +20,11 @@
       <el-form-item
         label="策略方案："
       >
-        <!-- TODO: 是否要添加滚动条 -->
+        {{ policy.discount }}%（按原价的 {{ policy.discount }}% 售卖）
+      </el-form-item>
+      <el-form-item
+        label="已应用设备："
+      >
         <el-table
           v-loading="listLoading"
           :data="listData.currentPageRecords"

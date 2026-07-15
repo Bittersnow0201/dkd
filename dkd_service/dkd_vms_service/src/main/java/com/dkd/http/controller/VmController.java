@@ -1,14 +1,22 @@
 package com.dkd.http.controller;
 
+import com.dkd.http.request.ApplyPolicyReq;
+import com.dkd.http.request.CreateVmReq;
+import com.dkd.service.PolicyService;
+import com.dkd.service.VendingMachineService;
+import com.dkd.vo.Pager;
 import com.dkd.vo.SkuVO;
+import com.dkd.vo.VmListVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
@@ -16,7 +24,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 售货机接口（供屏幕端和小程序调用）
+ * 售货机接口（运营管理 + 屏幕端/小程序）
+ * 冲突已解决：两边接口均保留
  */
 @RestController
 @RequestMapping("/vm")
@@ -24,7 +33,47 @@ import java.util.Map;
 @Slf4j
 public class VmController {
 
+    private final PolicyService policyService;
+    private final VendingMachineService vendingMachineService;
     private final JdbcTemplate jdbcTemplate;
+
+    // ==================== 运营管理端 ====================
+
+    /** 搜索售货机（列表） */
+    @GetMapping("/search")
+    public Pager<VmListVO> search(
+            @RequestParam(value = "pageIndex", required = false, defaultValue = "1") long pageIndex,
+            @RequestParam(value = "pageSize", required = false, defaultValue = "10") long pageSize,
+            @RequestParam(value = "status", required = false) Integer status,
+            @RequestParam(value = "innerCode", required = false) String innerCode) {
+        return vendingMachineService.search(pageIndex, pageSize, status, innerCode);
+    }
+
+    /** 新增售货机 */
+    @PostMapping
+    public boolean create(@RequestBody CreateVmReq req) {
+        return vendingMachineService.create(req);
+    }
+
+    /** 修改售货机点位 */
+    @PutMapping("/{id}/{nodeId}")
+    public boolean updateNode(@PathVariable Long id, @PathVariable Long nodeId) {
+        return vendingMachineService.updateNode(id, nodeId);
+    }
+
+    /** 应用策略 */
+    @PutMapping("/applyPolicy")
+    public boolean applyPolicy(@RequestBody ApplyPolicyReq req) {
+        return policyService.applyVmPolicy(req.getInnerCodeList(), req.getPolicyId());
+    }
+
+    /** 取消策略 */
+    @PutMapping("/cancelPolicy/{innerCode}/{policyId}")
+    public boolean cancelPolicy(@PathVariable String innerCode, @PathVariable Integer policyId) {
+        return policyService.cancelVmPolicy(innerCode, policyId);
+    }
+
+    // ==================== 屏幕端 / 小程序 ====================
 
     /**
      * 获取售货机商品列表（屏幕端调用）
@@ -34,7 +83,6 @@ public class VmController {
     public List<SkuVO> getSkuList(@PathVariable String innerCode) {
         log.info("查询售货机商品列表: innerCode={}", innerCode);
 
-        // 查询该设备货道配置的商品
         String sql = "SELECT c.sku_id AS skuId, s.sku_name AS skuName, " +
                 "COALESCE(s.price, 200) AS price, " +
                 "COALESCE(s.price, 200) AS realPrice, " +
@@ -60,6 +108,7 @@ public class VmController {
                 vo.setCapacity(toInt(row.get("capacity")));
                 vo.setImage(toString(row.get("image")));
                 vo.setUnit(toString(row.get("unit")));
+                vo.setClassId(toInt(row.get("classId")));
                 vo.setDiscount(toInt(row.get("discount")) == 1);
                 result.add(vo);
             }
@@ -67,7 +116,6 @@ public class VmController {
             log.warn("查询货道商品失败，使用模拟数据: innerCode={}", innerCode, e);
         }
 
-        // 如果数据库没有数据，返回模拟数据
         if (result.isEmpty()) {
             result = getMockSkuList();
         }
@@ -99,10 +147,10 @@ public class VmController {
             vo.setCapacity(10);
             vo.setImage(toString(row.get("image")));
             vo.setUnit(toString(row.get("unit")));
+            vo.setClassId(toInt(row.get("classId")));
             vo.setDiscount(toInt(row.get("discount")) == 1);
             return vo;
         } catch (Exception e) {
-            // 返回模拟数据
             SkuVO vo = new SkuVO();
             vo.setSkuId(skuId);
             vo.setSkuName("商品" + skuId);
@@ -122,14 +170,17 @@ public class VmController {
      */
     @PostMapping("/search")
     public List<Map<String, Object>> searchVm(@RequestBody(required = false) Map<String, Object> params) {
-        double lat = 0, lon = 0;
-        int distance = 5000;
         if (params != null) {
-            if (params.get("lat") != null) lat = Double.parseDouble(params.get("lat").toString());
-            if (params.get("lon") != null) lon = Double.parseDouble(params.get("lon").toString());
-            if (params.get("distance") != null) distance = Integer.parseInt(params.get("distance").toString());
+            if (params.get("lat") != null) {
+                Double.parseDouble(params.get("lat").toString());
+            }
+            if (params.get("lon") != null) {
+                Double.parseDouble(params.get("lon").toString());
+            }
+            if (params.get("distance") != null) {
+                Integer.parseInt(params.get("distance").toString());
+            }
         }
-        // 简化：返回所有运营中的设备
         String sql = "SELECT vm.inner_code AS innerCode, vm.vm_type AS vmType, " +
                 "COALESCE(n.addr, '') AS addr, COALESCE(n.name, '') AS nodeName " +
                 "FROM tb_vending_machine vm " +
@@ -147,24 +198,37 @@ public class VmController {
     // ==================== 辅助方法 ====================
 
     private long toLong(Object obj) {
-        if (obj == null) return 0;
-        if (obj instanceof Number) return ((Number) obj).longValue();
-        try { return Long.parseLong(obj.toString()); } catch (Exception e) { return 0; }
+        if (obj == null) {
+            return 0;
+        }
+        if (obj instanceof Number) {
+            return ((Number) obj).longValue();
+        }
+        try {
+            return Long.parseLong(obj.toString());
+        } catch (Exception e) {
+            return 0;
+        }
     }
 
     private int toInt(Object obj) {
-        if (obj == null) return 0;
-        if (obj instanceof Number) return ((Number) obj).intValue();
-        try { return Integer.parseInt(obj.toString()); } catch (Exception e) { return 0; }
+        if (obj == null) {
+            return 0;
+        }
+        if (obj instanceof Number) {
+            return ((Number) obj).intValue();
+        }
+        try {
+            return Integer.parseInt(obj.toString());
+        } catch (Exception e) {
+            return 0;
+        }
     }
 
     private String toString(Object obj) {
         return obj == null ? "" : obj.toString();
     }
 
-    /**
-     * 模拟商品数据
-     */
     private List<SkuVO> getMockSkuList() {
         List<SkuVO> list = new ArrayList<>();
 
@@ -189,8 +253,7 @@ public class VmController {
             vo.setRealPrice(price);
             vo.setImage(data[3]);
             vo.setUnit(data[4]);
-            int capacity = Integer.parseInt(data[5]);
-            vo.setCapacity(capacity);
+            vo.setCapacity(Integer.parseInt(data[5]));
             vo.setDiscount(false);
             list.add(vo);
         }
