@@ -7,6 +7,9 @@ import com.dkd.http.response.AppUserProfileResp;
 import com.dkd.http.response.LoginResp;
 import com.dkd.http.response.UserResp;
 import com.dkd.service.UserService;
+import com.dkd.vo.OperatorRespVO;
+import com.dkd.vo.Pager;
+import com.dkd.vo.UserWorkVO;
 import com.dkd.utils.JwtUtil;
 import com.google.code.kaptcha.impl.DefaultKaptcha;
 import io.jsonwebtoken.Claims;
@@ -23,6 +26,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 @RestController
@@ -98,6 +102,45 @@ public class UserController {
         resp.setUserName(entity.getUserName());
         resp.setRegionId(entity.getRegionId());
         return resp;
+    }
+
+    /**
+     * 分页查询人员工作量列表
+     * @param pageIndex
+     * @param pageSize
+     * @param userName
+     * @param roleId
+     * @param isRepair
+     * @return
+     */
+    @GetMapping("/searchUserWork")
+    public Pager<UserWorkVO> searchUserWork(
+            @RequestParam Long pageIndex,
+            @RequestParam Long pageSize,
+            @RequestParam(required = false) String userName,
+            @RequestParam(required = false) Integer roleId,
+            @RequestParam(required = false) Boolean isRepair) {
+        return userService.searchUserWork(pageIndex, pageSize, userName, roleId, isRepair);
+    }
+
+    /**
+     * 根据售货机获取运营人员列表
+     * @param innerCode
+     * @return
+     */
+    @GetMapping("/operatorList/{innerCode}")
+    public List<OperatorRespVO> operatorList(@PathVariable String innerCode) {
+        return userService.getOperatorList(innerCode);
+    }
+
+    /**
+     * 根据售货机获取维修人员列表
+     * @param innerCode
+     * @return
+     */
+    @GetMapping("/repairerList/{innerCode}")
+    public List<OperatorRespVO> repairerList(@PathVariable String innerCode) {
+        return userService.getRepairerList(innerCode);
     }
 
     /**

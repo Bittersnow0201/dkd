@@ -12,6 +12,7 @@ import com.dkd.entity.NodeEntity;
 import com.dkd.entity.RegionEntity;
 import com.dkd.service.NodeService;
 import com.dkd.vo.BusinessVO;
+import com.dkd.vo.NodeCollectVO;
 import com.dkd.vo.NodeVO;
 import com.dkd.vo.NodeVmDetailVO;
 import com.dkd.vo.Pager;
@@ -154,4 +155,9 @@ public class NodeServiceImpl extends ServiceImpl<NodeDao, NodeEntity> implements
         return this.baseMapper.selectVmListByNodeId(nodeId);
     }
     //update-end---author:admin ---date:20260713  for：【帝可得】运营PC端-点位管理功能-----------
+
+    @Override
+    public List<NodeCollectVO> nodeCollect() {
+        return this.baseMapper.nodeCollect();
+    }
 }

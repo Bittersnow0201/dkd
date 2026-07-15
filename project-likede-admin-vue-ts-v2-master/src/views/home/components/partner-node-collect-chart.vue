@@ -71,12 +71,12 @@ export default class extends Vue {
 
   private async nodeCount() {
     const { data } = await nodeCount()
-    this.nodeCountFormat = data
+    this.nodeCountFormat = data.count
   }
 
   private async partnerCount() {
     const { data } = await partnerCount()
-    this.partnerCountFormat = data
+    this.partnerCountFormat = data.count
   }
 
   private handleMoreClick() {
