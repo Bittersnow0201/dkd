@@ -35,6 +35,10 @@
           :min="1"
           :max="100"
         />
+        <span class="discount-unit">%</span>
+        <div class="form-tip">
+          填写折扣比例，如 80 表示八折（按原价的 80% 售卖）。绑定点位/设备请到「设备管理」为售货机应用策略。
+        </div>
       </el-form-item>
     </el-form>
     <div
@@ -108,3 +112,17 @@ export default class extends Vue {
   }
 }
 </script>
+
+<style lang="scss" scoped>
+.discount-unit {
+  margin-left: 8px;
+  color: #666;
+}
+
+.form-tip {
+  margin-top: 8px;
+  line-height: 1.5;
+  font-size: 12px;
+  color: #999;
+}
+</style>

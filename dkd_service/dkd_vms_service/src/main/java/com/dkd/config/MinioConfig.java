@@ -26,6 +26,12 @@ public class MinioConfig {
     @Value("${minio.bucketName:dkd-images}")
     private String bucketName;
 
+    /**
+     * 浏览器可访问的地址前缀；内网 endpoint 与对外访问地址不一致时配置
+     */
+    @Value("${minio.readPath:}")
+    private String readPath;
+
     @Bean
     public MinioClient minioClient() {
         return MinioClient.builder()

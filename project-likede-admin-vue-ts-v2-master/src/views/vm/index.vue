@@ -252,10 +252,12 @@ export default class extends Vue {
   private async searchVm() {
     this.listLoading = true
     this.listQuery.innerCode = this.listQuery.innerCode || undefined
-
-    const { data } = await searchVm(this.listQuery)
-    this.listData = data
-    this.listLoading = false
+    try {
+      const { data } = await searchVm(this.listQuery)
+      this.listData = data
+    } finally {
+      this.listLoading = false
+    }
   }
 
   // 重置分页pageIndex

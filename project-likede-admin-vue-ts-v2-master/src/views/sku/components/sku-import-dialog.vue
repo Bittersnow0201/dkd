@@ -11,7 +11,7 @@
       ref="form"
       :label-width="formLabelWidth"
     >
-      <el-form-item label="标题：">
+      <el-form-item label="模板：">
         <el-upload
           ref="upload"
           action
@@ -19,6 +19,8 @@
           :file-list="fileList"
           :auto-upload="false"
           :limit="1"
+          :on-change="handleChange"
+          :on-remove="handleRemove"
           :before-upload="handleBeforeUpload"
           :http-request="handleHttpRequest"
         >
@@ -89,6 +91,14 @@ export default class extends Vue {
   ]
   private fileList: FileListItem[] = []
 
+  private handleChange(file: FileListItem, fileList: FileListItem[]) {
+    this.fileList = fileList.slice(-1)
+  }
+
+  private handleRemove() {
+    this.fileList = []
+  }
+
   /**
    * 上传文件之前的钩子
    */
@@ -114,14 +124,20 @@ export default class extends Vue {
   private async handleHttpRequest(options: any) {
     const formData = new FormData()
     formData.append('fileName', options.file)
-    await skuUpload(formData)
+    const { data } = await skuUpload(formData)
+    this.$message.success(`导入成功，共 ${data} 条`)
     this.syncDialogVisible = false
+    this.$emit('refreshList')
   }
 
   /**
    * 手动上传
    */
   private async ensureDialog() {
+    if (!this.fileList.length) {
+      this.$message.warning('请先选择要导入的文件')
+      return
+    }
     (this.$refs.upload as ElUpload).submit()
   }
 

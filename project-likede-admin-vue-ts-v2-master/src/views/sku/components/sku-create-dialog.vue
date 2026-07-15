@@ -80,10 +80,7 @@
           show-word-limit
         />
       </el-form-item>
-      <el-form-item
-        label="商品图片："
-        prop="skuImage"
-      >
+      <el-form-item label="商品图片：">
         <common-upload :image-url.sync="form.skuImage" />
       </el-form-item>
     </el-form>
@@ -143,8 +140,7 @@ export default class extends mixins(MixinTools) {
     brandName: [{ required: true, message: '请输入', trigger: 'change' }],
     price: [{ required: true, message: '请输入', trigger: 'change' }],
     classId: [{ required: true, message: '请输入', trigger: 'change' }],
-    unit: [{ required: true, message: '请输入', trigger: 'change' }],
-    skuImage: [{ required: true, message: '请输入', trigger: 'change' }]
+    unit: [{ required: true, message: '请输入', trigger: 'change' }]
   }
 
   private open() {

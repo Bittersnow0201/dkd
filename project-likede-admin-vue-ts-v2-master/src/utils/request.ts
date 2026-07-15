@@ -15,6 +15,12 @@ request.interceptors.request.use(
     if (UserModule.token) {
       config.headers['accessToken'] = UserModule.token
     }
+    // FormData 交由浏览器自动带 boundary，避免被默认 application/json 覆盖
+    if (config.data instanceof FormData) {
+      if (config.headers) {
+        delete config.headers['Content-Type']
+      }
+    }
     return config
   },
   error => {

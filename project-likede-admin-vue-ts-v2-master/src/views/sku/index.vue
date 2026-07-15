@@ -125,6 +125,7 @@
         <el-table-column
           label="操作"
           align="center"
+          width="160"
         >
           <template slot-scope="scope">
             <primary-text-button @handleClick="openSkuEditDialog(scope.row)">
@@ -132,6 +133,7 @@
                 修改
               </template>
             </primary-text-button>
+            <danger-text-button @handleClick="openSkuRemoveConfirm(scope.row.skuId)" />
           </template>
         </el-table-column>
       </el-table>
@@ -171,12 +173,13 @@ import PrimaryButton2 from '@/components/buttons/primary-button2.vue'
 import PrimaryButton1 from '@/components/buttons/primary-button1.vue'
 import SecondaryButton from '@/components/buttons/secondary-button.vue'
 import PrimaryTextButton from '@/components/buttons/primary-text-button.vue'
+import DangerTextButton from '@/components/buttons/danger-text-button.vue'
 import SkuCreateDialog from './components/sku-create-dialog.vue'
 import SkuEditDialog from './components/sku-edit-dialog.vue'
 import SkuImportDialog from './components/sku-import-dialog.vue'
 import { defaultPage, Page } from '@/entity/page'
 import { Sku, SkuPageModelView } from '@/entity/sku'
-import { defaultSku, searchSku, defaultSkuPageModelView } from '@/api/skus'
+import { defaultSku, searchSku, removeSku, defaultSkuPageModelView } from '@/api/skus'
 
 @Component({
   name: 'SkuList',
@@ -186,6 +189,7 @@ import { defaultSku, searchSku, defaultSkuPageModelView } from '@/api/skus'
     PrimaryButton1,
     SecondaryButton,
     PrimaryTextButton,
+    DangerTextButton,
     SkuCreateDialog,
     SkuEditDialog,
     SkuImportDialog
@@ -229,6 +233,17 @@ export default class extends mixins(MixinTools) {
   private openSkuEditDialog(sku: Sku) {
     this.sku = sku
     this.editDialogVisible = true
+  }
+
+  private async openSkuRemoveConfirm(skuId: string) {
+    try {
+      await this.showDeleteConfirm()
+      await removeSku(skuId)
+      this.showMessage('删除成功')
+      this.searchSku()
+    } catch (err) {
+      console.log('err: ' + err)
+    }
   }
 }
 </script>

@@ -66,7 +66,7 @@
           label="策略方案"
         >
           <template slot-scope="scope">
-            <span>{{ scope.row.discount }}</span>
+            <span>{{ scope.row.discount }}%（{{ (scope.row.discount / 10).toFixed(scope.row.discount % 10 === 0 ? 0 : 1) }}折）</span>
           </template>
         </el-table-column>
         <el-table-column
