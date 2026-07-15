@@ -2,7 +2,9 @@ package com.dkd.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.dkd.entity.UserEntity;
+import com.dkd.http.request.AppUpdatePwdReq;
 import com.dkd.http.request.LoginReq;
+import com.dkd.http.response.AppUserProfileResp;
 import com.dkd.http.response.LoginResp;
 import com.dkd.vo.OperatorRespVO;
 import com.dkd.vo.Pager;
@@ -52,4 +54,18 @@ public interface UserService extends IService<UserEntity> {
      * @return
      */
     List<OperatorRespVO> getRepairerList(String innerCode);
+
+    /**
+     * 获取用户基本信息
+     * @param userId
+     * @return
+     */
+    AppUserProfileResp getUserProfile(Integer userId);
+
+    /**
+     * 修改密码（短信验证码校验+新密码）
+     * @param req
+     * @return
+     */
+    boolean updatePassword(AppUpdatePwdReq req);
 }

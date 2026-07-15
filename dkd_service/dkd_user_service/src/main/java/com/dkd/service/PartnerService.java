@@ -56,6 +56,20 @@ public interface PartnerService extends IService<PartnerEntity> {
     Boolean updatePartnerInfo(Integer id, PartnerEntity partner);
 
     /**
+     * 新增合作商
+     * @param partner 合作商信息
+     * @return
+     */
+    Boolean create(PartnerEntity partner);
+
+    /**
+     * 删除合作商
+     * @param id 合作商ID
+     * @return
+     */
+    Boolean deleteById(Integer id);
+
+    /**
      * 重置合作商密码
      * @param id 合作商ID
      * @return

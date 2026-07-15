@@ -37,6 +37,16 @@ public class PartnerController {
     }
 
     /**
+     * 新增合作商
+     * @param partner 合作商信息
+     * @return
+     */
+    @PostMapping
+    public Boolean create(@RequestBody PartnerEntity partner) {
+        return partnerService.create(partner);
+    }
+
+    /**
      * 修改密码
      * @param id 合作商ID
      * @param req 旧密码+新密码
@@ -63,9 +73,19 @@ public class PartnerController {
      * @param partner 合作商信息
      * @return
      */
-    @PutMapping("/partnerInfo/{id}")
+    @PutMapping("/{id}")
     public Boolean updatePartnerInfo(@PathVariable Integer id, @RequestBody PartnerEntity partner) {
         return partnerService.updatePartnerInfo(id, partner);
+    }
+
+    /**
+     * 删除合作商
+     * @param id 合作商ID
+     * @return
+     */
+    @DeleteMapping("/{id}")
+    public Boolean delete(@PathVariable Integer id) {
+        return partnerService.deleteById(id);
     }
 
     /**
@@ -73,7 +93,7 @@ public class PartnerController {
      * @param id 合作商ID
      * @return
      */
-    @GetMapping("/resetPwd/{id}")
+    @PutMapping("/resetPwd/{id}")
     public Boolean resetPwd(@PathVariable Integer id) {
         return partnerService.resetPwd(id);
     }
