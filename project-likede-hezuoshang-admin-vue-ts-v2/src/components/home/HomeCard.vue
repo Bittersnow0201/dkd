@@ -3,29 +3,66 @@
     <!-- ??/??????-->
     <div class="card-top">
       <img class="img-top" src="@/assets/Index/light-red-Shading.png" alt="" />
-      <!-- ????????-->
+      <!-- 今日数据 -->
       <div class="income">
         <div class="income-left">
           <h2>今日总收入</h2>
           <p>
-            <!-- <span class="money">{{ cardInfo.dayMoney ? cardInfo.dayMoney / 100 : 0 }}</span> -->
             <span class="money">{{ newDayMoney }}</span>
             <span class="company">{{ Number(cardInfo.dayMoney) / 100 > 10000 ? '万元' : '元' }}</span>
           </p>
         </div>
+        <div class="income-right">
+          <h2>今日订单数</h2>
+          <p>
+            <span class="money">{{ cardInfo.dayOrderNumber || 0 }}</span>
+            <span class="company">单</span>
+          </p>
+        </div>
       </div>
-      <!-- ????????-->
+      <!-- 同比上周 -->
       <div class="percent">
         <h3>
           <img v-if="Number(cardInfo.percent) >= 0" src="@/assets/Index/up.png" alt=""/>
           <img v-else src="@/assets/Index/down.png" alt=""/>
-          <!-- <i v-if="Number(cardInfo.percent) > 0" class="iconfont iconlujing2x1" style="color: #fff;"></i> -->
-          <!-- <i v-else class="iconfont iconxiangxia"></i> -->
           <span class="percent-span">{{ cardInfo.percent }}%</span>
           <span class="second-span">同比上周</span>
         </h3>
       </div>
       <img class="img-bottom" src="@/assets/Index/blue-Shading.png" alt="" />
+    </div>
+    <!-- 本周数据 -->
+    <div class="card-bottom">
+      <img class="img-top" src="@/assets/Index/blue-Shading.png" alt="" />
+      <div class="income">
+        <div class="income-left">
+          <h2>本周总收入</h2>
+          <p>
+            <span class="money">{{ newWeekMoney }}</span>
+            <span class="company">{{ Number(cardInfo.weekMoney) / 100 > 10000 ? '万元' : '元' }}</span>
+          </p>
+          <p style="margin-top: 4px; margin-left: 40px; font-size: 12px; color: #fff;">
+            <img v-if="Number(cardInfo.percentMoney) >= 0" src="@/assets/Index/up.png" style="width:8px;height:13px;vertical-align:middle;margin-right:4px;" alt=""/>
+            <img v-else src="@/assets/Index/down.png" style="width:8px;height:13px;vertical-align:middle;margin-right:4px;" alt=""/>
+            <span>{{ cardInfo.percentMoney }}%</span>
+            <span style="margin-left:8px;">同比</span>
+          </p>
+        </div>
+        <div class="income-right">
+          <h2>本周订单数</h2>
+          <p>
+            <span class="money">{{ cardInfo.currentAmount || 0 }}</span>
+            <span class="company">单</span>
+          </p>
+          <p style="margin-top: 4px; margin-left: 40px; font-size: 12px; color: #fff;">
+            <img v-if="Number(cardInfo.percent) >= 0" src="@/assets/Index/up.png" style="width:8px;height:13px;vertical-align:middle;margin-right:4px;" alt=""/>
+            <img v-else src="@/assets/Index/down.png" style="width:8px;height:13px;vertical-align:middle;margin-right:4px;" alt=""/>
+            <span>{{ cardInfo.percent }}%</span>
+            <span style="margin-left:8px;">同比</span>
+          </p>
+        </div>
+      </div>
+      <img class="img-bottom" src="@/assets/Index/light-red-Shading.png" alt="" />
     </div>
   </div>
 </template>
