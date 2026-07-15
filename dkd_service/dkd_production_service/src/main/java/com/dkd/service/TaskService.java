@@ -8,6 +8,7 @@ import com.dkd.http.request.TaskSearchRequest;
 import com.dkd.http.request.UserWorkReq;
 import com.dkd.vo.CollectReportVO;
 import com.dkd.vo.Pager;
+import com.dkd.vo.RankVO;
 import com.dkd.vo.TaskReportInfoVO;
 import com.dkd.vo.TaskVO;
 import com.dkd.vo.UserWorkTop10VO;
@@ -45,6 +46,12 @@ public interface TaskService extends IService<TaskEntity> {
      * @return
      */
     List<TaskTypeEntity> getTaskTypeList();
+
+    boolean accept(String taskId);
+
+    boolean complete(String taskId);
+
+    RankVO rank(Integer userId);
 
     /**
      * 获取工单汇总信息（人员统计头部信息）

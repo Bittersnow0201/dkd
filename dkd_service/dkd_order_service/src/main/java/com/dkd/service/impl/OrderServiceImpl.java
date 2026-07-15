@@ -2,6 +2,7 @@ package com.dkd.service.impl;
 
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.dkd.config.TopicConfig;
@@ -14,17 +15,19 @@ import com.dkd.entity.OrderEntity;
 import com.dkd.exception.LogicException;
 import com.dkd.http.request.OrderSearchReq;
 import com.dkd.http.request.PayReq;
+import com.dkd.http.request.RequestPayReq;
 import com.dkd.http.vo.NativePayResp;
 import com.dkd.http.vo.PayResp;
 import com.dkd.http.vo.VendoutStatusResp;
 import com.dkd.service.OrderService;
 import com.dkd.vo.OrderVO;
 import com.dkd.vo.Pager;
+import com.dkd.vo.PayUrlVO;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.paho.client.mqttv3.MqttClient;
-import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -34,6 +37,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -63,6 +67,9 @@ public class OrderServiceImpl extends ServiceImpl<OrderDao, OrderEntity> impleme
             LocalDateTime startTime = LocalDate.parse(req.getStartDate(), DATE_FORMATTER).atStartOfDay();
             LocalDateTime endTime = LocalDate.parse(req.getEndDate(), DATE_FORMATTER).atTime(LocalTime.MAX);
             wrapper.between(OrderEntity::getCreateTime, startTime, endTime);
+        }
+        if (StringUtils.hasText(req.getOpenId())) {
+            wrapper.eq(OrderEntity::getOpenId, req.getOpenId());
         }
         wrapper.orderByDesc(OrderEntity::getCreateTime);
 
@@ -127,8 +134,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderDao, OrderEntity> impleme
         return this.updateById(update);
     }
 
-    // ==================== 支付相关 ====================
-
+    // ==================== newDev 新版支付相关 ====================
     @Override
     @Transactional(rollbackFor = Exception.class)
     public PayResp requestPay(PayReq req) {
@@ -236,8 +242,6 @@ public class OrderServiceImpl extends ServiceImpl<OrderDao, OrderEntity> impleme
         return true;
     }
 
-    // ==================== 出货状态上报 ====================
-
     @Override
     @Transactional(rollbackFor = Exception.class)
     public VendoutStatusResp reportVendoutStatus(String orderNo, boolean success) {
@@ -291,15 +295,11 @@ public class OrderServiceImpl extends ServiceImpl<OrderDao, OrderEntity> impleme
         return resp;
     }
 
-    // ==================== OpenId ====================
-
     @Override
     public String getOpenId(String code) {
         // 模拟返回openId
         return "mock_openid_" + (StringUtils.hasText(code) ? code.substring(0, Math.min(code.length(), 8)) : "default");
     }
-
-    // ==================== MQTT出货指令 ====================
 
     @Override
     public void sendVendoutCommand(OrderEntity order) {
@@ -330,11 +330,6 @@ public class OrderServiceImpl extends ServiceImpl<OrderDao, OrderEntity> impleme
         }
     }
 
-    // ==================== 私有辅助方法 ====================
-
-    /**
-     * 构建订单实体（只设置核心字段，避免数据库字段缺失报错）
-     */
     private OrderEntity buildOrder(String innerCode, com.dkd.http.vo.SkuInfo sku, String openId, String payType) {
         OrderEntity order = new OrderEntity();
         order.setOrderNo(generateOrderNo());
@@ -347,20 +342,13 @@ public class OrderServiceImpl extends ServiceImpl<OrderDao, OrderEntity> impleme
         order.setPayType(payType);
         order.setPayStatus(PayStatus.PAY_STATUS_PAYED);
         order.setStatus(OrderStatus.ORDER_STATUS_PAYED);
-        // openId、bill、cancelDesc 不设置（保持 null），MyBatis-Plus 默认不会插入 null 字段
         return order;
     }
 
-    /**
-     * 生成订单号
-     */
     private String generateOrderNo() {
         return "DKD" + System.currentTimeMillis() + UUID.randomUUID().toString().replace("-", "").substring(0, 4).toUpperCase();
     }
 
-    /**
-     * 获取SKU信息（模拟，避免跨模块依赖vm-service的SkuEntity）
-     */
     private com.dkd.http.vo.SkuInfo getSkuInfo(Long skuId) {
         com.dkd.http.vo.SkuInfo sku = new com.dkd.http.vo.SkuInfo();
         sku.setSkuId(skuId);
@@ -372,9 +360,6 @@ public class OrderServiceImpl extends ServiceImpl<OrderDao, OrderEntity> impleme
         return sku;
     }
 
-    /**
-     * 通知屏幕端出货结果
-     */
     private void notifyScreenVendout(String innerCode, String orderNo, boolean success) {
         if (mqttClient == null || !mqttClient.isConnected()) {
             return;
@@ -389,6 +374,119 @@ public class OrderServiceImpl extends ServiceImpl<OrderDao, OrderEntity> impleme
         }
     }
 
+    // ==================== 旧分支 RequestPayReq 支付接口 ====================
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public PayUrlVO miniProgramPay(RequestPayReq req) {
+        if (req == null || req.getSkuId() == null) {
+            log.warn("miniProgramPay: 请求参数为空");
+            throw new LogicException("请求参数不能为空");
+        }
+
+        String orderNo = generateOldOrderNo();
+        OrderEntity order = new OrderEntity();
+        order.setId(Long.parseLong(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"))
+                + (int) (Math.random() * 100)));
+        order.setOrderNo(orderNo);
+        order.setInnerCode(req.getInnerCode());
+        order.setSkuId(req.getSkuId());
+        order.setOpenId(req.getOpenId());
+        order.setStatus(OrderStatus.ORDER_STATUS_CREATE);
+        order.setPayStatus(PayStatus.PAY_STATUS_NOPAY);
+        order.setPayType("wxpay");
+        order.setAmount(0);
+        order.setPrice(0);
+
+        save(order);
+
+        String codeUrl = "weixin://pay/" + orderNo;
+        return new PayUrlVO(codeUrl);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean cancelPay(String orderNo, String type) {
+        if (orderNo == null || orderNo.trim().isEmpty()) {
+            log.warn("cancelPay: 订单号为空");
+            return false;
+        }
+
+        OrderEntity order = this.lambdaQuery().eq(OrderEntity::getOrderNo, orderNo).one();
+        if (order == null) {
+            log.warn("cancelPay: 订单不存在, orderNo: {}", orderNo);
+            return false;
+        }
+
+        if (!order.getPayStatus().equals(PayStatus.PAY_STATUS_NOPAY)) {
+            log.warn("cancelPay: 订单已支付，无法取消, orderNo: {}", orderNo);
+            return false;
+        }
+        if (OrderStatus.ORDER_STATUS_INVALID.equals(order.getStatus())) {
+            log.warn("cancelPay: 订单已取消，无需重复操作, orderNo: {}", orderNo);
+            return false;
+        }
+
+        order.setStatus(OrderStatus.ORDER_STATUS_INVALID);
+        order.setCancelDesc("支付超时取消");
+        return updateById(order);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public PayUrlVO requestPay(RequestPayReq req, String type, String requestId) {
+        if (req == null || req.getSkuId() == null) {
+            log.warn("requestPay: 请求参数为空");
+            throw new LogicException("请求参数不能为空");
+        }
+
+        String orderNo = generateOldOrderNo();
+
+        OrderEntity order = new OrderEntity();
+        order.setId(Long.parseLong(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"))
+                + (int) (Math.random() * 100)));
+        order.setOrderNo(orderNo);
+        order.setInnerCode(req.getInnerCode());
+        order.setSkuId(req.getSkuId());
+        order.setOpenId(req.getOpenId());
+        order.setStatus(OrderStatus.ORDER_STATUS_CREATE);
+        order.setPayStatus(PayStatus.PAY_STATUS_NOPAY);
+        order.setPayType(type);
+        order.setAmount(0);
+        order.setPrice(0);
+
+        save(order);
+
+        String codeUrl = "weixin://pay/" + orderNo;
+        return new PayUrlVO(codeUrl);
+    }
+
+    private String generateOldOrderNo() {
+        String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"));
+        String uuidSuffix = UUID.randomUUID().toString().replace("-", "").substring(0, 6).toUpperCase();
+        return timestamp + uuidSuffix;
+    }
+
+    /**
+     * 每分钟执行一次，自动取消超过30分钟未支付的订单
+     */
+    @Scheduled(fixedRate = 60000)
+    @Transactional(rollbackFor = Exception.class)
+    public void autoCancelExpiredOrders() {
+        LocalDateTime deadline = LocalDateTime.now().minusMinutes(30);
+        LambdaQueryWrapper<OrderEntity> wrapper = Wrappers.lambdaQuery();
+        wrapper.eq(OrderEntity::getPayStatus, PayStatus.PAY_STATUS_NOPAY);
+        wrapper.eq(OrderEntity::getStatus, OrderStatus.ORDER_STATUS_CREATE);
+        wrapper.lt(OrderEntity::getCreateTime, deadline);
+
+        List<OrderEntity> expiredOrders = baseMapper.selectList(wrapper);
+        for (OrderEntity order : expiredOrders) {
+            order.setStatus(OrderStatus.ORDER_STATUS_INVALID);
+            order.setCancelDesc("支付超时自动取消");
+            baseMapper.updateById(order);
+            log.info("自动取消超时订单: {}, 创建时间: {}", order.getOrderNo(), order.getCreateTime());
+        }
+    }
+
     private OrderVO convertToVO(OrderEntity entity) {
         if (entity == null) {
             return null;
@@ -399,4 +497,3 @@ public class OrderServiceImpl extends ServiceImpl<OrderDao, OrderEntity> impleme
     }
 
 }
-

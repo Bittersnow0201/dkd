@@ -21,6 +21,7 @@ import com.dkd.http.request.UserWorkReq;
 import com.dkd.service.TaskService;
 import com.dkd.vo.CollectReportVO;
 import com.dkd.vo.Pager;
+import com.dkd.vo.RankVO;
 import com.dkd.vo.TaskReportInfoVO;
 import com.dkd.vo.TaskTypeVO;
 import com.dkd.vo.TaskVO;
@@ -48,16 +49,18 @@ import java.util.stream.Collectors;
 public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements TaskService {
 
     private final TaskDao taskDao;
-
     private final TaskDetailDao taskDetailDao;
-
     private final TaskTypeDao taskTypeDao;
-
     private final UserService userService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean createTask(CreateTaskReq req) {
+        if (req == null || req.getUserId() == null) {
+            log.warn("createTask: 请求参数为空");
+            return false;
+        }
+
         String userName = null;
         Long regionId = null;
         // 通过Feign调用user-service获取用户信息（仅当userId不为null时）
@@ -73,7 +76,6 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
             }
         }
 
-        // 创建工单
         TaskEntity task = new TaskEntity();
         task.setTaskCode(generateTaskCode());
         task.setTaskStatus(TaskStatus.TASK_STATUS_CREATE);
@@ -87,9 +89,9 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
 
         taskDao.insert(task);
 
-        // 补货工单才需要保存补货明细
         if (TaskType.TASK_TYPE_SUPPLY.equals(req.getProductType()) && req.getDetails() != null) {
             for (TaskDetailReq detailReq : req.getDetails()) {
+                if (detailReq == null) continue;
                 TaskDetailEntity detail = new TaskDetailEntity();
                 detail.setTaskId(task.getTaskId());
                 detail.setChannelCode(detailReq.getChannelCode());
@@ -106,7 +108,6 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
 
     @Override
     public Pager<TaskVO> search(TaskSearchRequest req) {
-        // 构建查询条件
         LambdaQueryWrapper<TaskEntity> wrapper = Wrappers.lambdaQuery();
         if (!Strings.isNullOrEmpty(req.getInnerCode())) {
             wrapper.eq(TaskEntity::getInnerCode, req.getInnerCode());
@@ -133,45 +134,17 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
         }
         wrapper.orderByDesc(TaskEntity::getCreateTime);
 
-        // 分页查询
         int pageIndex = req.getPageIndex() != null ? req.getPageIndex() : 1;
         int pageSize = req.getPageSize() != null ? req.getPageSize() : 10;
         Page<TaskEntity> page = taskDao.selectPage(new Page<>(pageIndex, pageSize), wrapper);
 
-        // 查询工单类型信息并转换
-        List<TaskTypeEntity> typeList = taskTypeDao.selectList(null);
-        Map<Integer, TaskTypeEntity> typeMap = typeList.stream()
+        Map<Integer, TaskTypeEntity> typeMap = taskTypeDao.selectList(null).stream()
                 .collect(Collectors.toMap(TaskTypeEntity::getTypeId, t -> t));
 
-        List<TaskVO> voList = page.getRecords().stream().map(task -> {
-            TaskVO vo = new TaskVO();
-            vo.setTaskId(task.getTaskId());
-            vo.setTaskCode(task.getTaskCode());
-            vo.setTaskStatus(task.getTaskStatus());
-            vo.setInnerCode(task.getInnerCode());
-            vo.setCreateType(task.getCreateType());
-            vo.setAddr(task.getAddr());
-            vo.setAssignorId(task.getAssignorId());
-            vo.setUserName(task.getUserName());
-            vo.setDesc(task.getDesc());
-            vo.setRegionId(task.getRegionId());
-            vo.setCreateTime(task.getCreateTime());
-            vo.setUpdateTime(task.getUpdateTime());
+        List<TaskVO> voList = page.getRecords().stream()
+                .map(task -> toTaskVO(task, typeMap))
+                .collect(Collectors.toList());
 
-            // 设置工单类型信息
-            TaskTypeEntity typeEntity = typeMap.get(task.getProductTypeId());
-            if (typeEntity != null) {
-                TaskTypeVO typeVO = new TaskTypeVO();
-                typeVO.setTypeId(typeEntity.getTypeId());
-                typeVO.setTypeName(typeEntity.getTypeName());
-                typeVO.setType(typeEntity.getType());
-                vo.setTaskType(typeVO);
-            }
-
-            return vo;
-        }).collect(Collectors.toList());
-
-        // 构建分页结果
         Pager<TaskVO> pager = new Pager<>();
         pager.setPageIndex(page.getCurrent());
         pager.setPageSize(page.getSize());
@@ -182,45 +155,13 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
 
     @Override
     public boolean cancel(String taskId) {
-        TaskEntity task = getById(taskId);
-
-        task.setTaskStatus(TaskStatus.TASK_STATUS_CANCEL);
-        return updateById(task);
+        return updateStatus(taskId, TaskStatus.TASK_STATUS_CANCEL);
     }
-
-
 
     @Override
     public TaskVO taskInfo(Long taskId) {
         TaskEntity task = getById(taskId);
-        if (task == null) {
-            return null;
-        }
-        TaskVO vo = new TaskVO();
-        vo.setTaskId(task.getTaskId());
-        vo.setTaskCode(task.getTaskCode());
-        vo.setTaskStatus(task.getTaskStatus());
-        vo.setInnerCode(task.getInnerCode());
-        vo.setCreateType(task.getCreateType());
-        vo.setAddr(task.getAddr());
-        vo.setAssignorId(task.getAssignorId());
-        vo.setUserName(task.getUserName());
-        vo.setDesc(task.getDesc());
-        vo.setRegionId(task.getRegionId());
-        vo.setCreateTime(task.getCreateTime());
-        vo.setUpdateTime(task.getUpdateTime());
-
-        // 设置工单类型信息
-        TaskTypeEntity typeEntity = taskTypeDao.selectById(task.getProductTypeId());
-        if (typeEntity != null) {
-            TaskTypeVO typeVO = new TaskTypeVO();
-            typeVO.setTypeId(typeEntity.getTypeId());
-            typeVO.setTypeName(typeEntity.getTypeName());
-            typeVO.setType(typeEntity.getType());
-            vo.setTaskType(typeVO);
-        }
-
-        return vo;
+        return task != null ? toTaskVO(task) : null;
     }
 
     @Override
@@ -229,12 +170,53 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
     }
 
     @Override
+    public boolean accept(String taskId) {
+        return updateStatus(taskId, TaskStatus.TASK_STATUS_PROGRESS);
+    }
+
+    @Override
+    public boolean complete(String taskId) {
+        return updateStatus(taskId, TaskStatus.TASK_STATUS_FINISH);
+    }
+
+    @Override
+    public RankVO rank(Integer userId) {
+        if (userId == null) {
+            log.warn("rank: userId为空");
+            return new RankVO();
+        }
+
+        LambdaQueryWrapper<TaskEntity> wrapper = Wrappers.lambdaQuery();
+        wrapper.eq(TaskEntity::getTaskStatus, TaskStatus.TASK_STATUS_FINISH);
+        List<TaskEntity> list = taskDao.selectList(wrapper);
+
+        Map<Integer, Long> countMap = list.stream()
+                .collect(Collectors.groupingBy(TaskEntity::getUserId, Collectors.counting()));
+
+        List<Map.Entry<Integer, Long>> top10 = countMap.entrySet().stream()
+                .sorted(Map.Entry.<Integer, Long>comparingByValue().reversed())
+                .limit(10)
+                .collect(Collectors.toList());
+
+        int rank = 0;
+        for (int i = 0; i < top10.size(); i++) {
+            if (top10.get(i).getKey().equals(userId)) {
+                rank = i + 1;
+                break;
+            }
+        }
+
+        RankVO vo = new RankVO();
+        vo.setTotal(10);
+        vo.setRank(rank);
+        return vo;
+    }
+
+    @Override
     public List<TaskReportInfoVO> getTaskReportInfo(String start, String end) {
-        // 解析时间范围
         LocalDateTime startTime = LocalDateTime.parse(start, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
         LocalDateTime endTime = LocalDateTime.parse(end, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
 
-        // 查询指定时间范围内的工单
         LambdaQueryWrapper<TaskEntity> wrapper = Wrappers.lambdaQuery();
         wrapper.ge(TaskEntity::getCreateTime, startTime);
         wrapper.le(TaskEntity::getCreateTime, endTime);
@@ -247,7 +229,6 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
                 && !TaskStatus.TASK_STATUS_CANCEL.equals(t.getTaskStatus())).count();
         long workerCount = taskList.stream().map(TaskEntity::getUserId).distinct().filter(java.util.Objects::nonNull).count();
 
-        // 分别统计运维和运营
         List<TaskReportInfoVO> result = new ArrayList<>();
 
         TaskReportInfoVO repairVO = new TaskReportInfoVO();
@@ -323,7 +304,6 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
 
         List<TaskEntity> taskList = taskDao.selectList(wrapper);
 
-        // 按用户分组统计
         Map<Integer, List<TaskEntity>> userGroup = taskList.stream()
                 .collect(Collectors.groupingBy(TaskEntity::getUserId));
 
@@ -368,13 +348,60 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
         return vo;
     }
 
-    /**
-     * 生成工单编号: TK + yyyyMMddHHmmss + 4位随机数
-     */
     private String generateTaskCode() {
         LocalDateTime now = LocalDateTime.now();
         String datePart = now.format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
         String randomPart = String.format("%04d", new Random().nextInt(10000));
         return "TK" + datePart + randomPart;
+    }
+
+    private boolean updateStatus(String taskId, Integer status) {
+        if (taskId == null || taskId.trim().isEmpty()) {
+            log.warn("updateStatus: taskId为空");
+            return false;
+        }
+        TaskEntity task = getById(taskId);
+        if (task == null) {
+            log.warn("updateStatus: 工单不存在, taskId: {}", taskId);
+            return false;
+        }
+        task.setUpdateTime(LocalDateTime.now());
+        task.setTaskStatus(status);
+        return updateById(task);
+    }
+
+    private TaskVO toTaskVO(TaskEntity task) {
+        TaskTypeEntity typeEntity = taskTypeDao.selectById(task.getProductTypeId());
+        return buildTaskVO(task, typeEntity);
+    }
+
+    private TaskVO toTaskVO(TaskEntity task, Map<Integer, TaskTypeEntity> typeMap) {
+        TaskTypeEntity typeEntity = typeMap.get(task.getProductTypeId());
+        return buildTaskVO(task, typeEntity);
+    }
+
+    private TaskVO buildTaskVO(TaskEntity task, TaskTypeEntity typeEntity) {
+        TaskVO vo = new TaskVO();
+        vo.setTaskId(task.getTaskId());
+        vo.setTaskCode(task.getTaskCode());
+        vo.setTaskStatus(task.getTaskStatus());
+        vo.setInnerCode(task.getInnerCode());
+        vo.setCreateType(task.getCreateType());
+        vo.setAddr(task.getAddr());
+        vo.setAssignorId(task.getAssignorId());
+        vo.setUserName(task.getUserName());
+        vo.setDesc(task.getDesc());
+        vo.setRegionId(task.getRegionId());
+        vo.setCreateTime(task.getCreateTime());
+        vo.setUpdateTime(task.getUpdateTime());
+
+        if (typeEntity != null) {
+            TaskTypeVO typeVO = new TaskTypeVO();
+            typeVO.setTypeId(typeEntity.getTypeId());
+            typeVO.setTypeName(typeEntity.getTypeName());
+            typeVO.setType(typeEntity.getType());
+            vo.setTaskType(typeVO);
+        }
+        return vo;
     }
 }
