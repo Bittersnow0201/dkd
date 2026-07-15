@@ -1,13 +1,18 @@
 package com.dkd.http.controller;
 
 import com.dkd.entity.UserEntity;
+import com.dkd.http.request.AppUpdatePwdReq;
 import com.dkd.http.request.LoginReq;
+import com.dkd.http.response.AppUserProfileResp;
 import com.dkd.http.response.LoginResp;
 import com.dkd.http.response.UserResp;
 import com.dkd.service.UserService;
+import com.dkd.utils.JwtUtil;
 import com.google.code.kaptcha.impl.DefaultKaptcha;
+import io.jsonwebtoken.Claims;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,6 +33,9 @@ public class UserController {
     private final UserService userService;
     private final DefaultKaptcha kaptcha;
     private final RedisTemplate<String,String> redisTemplate;
+
+    @Value("${jwt.secret}")
+    private String jwtSecret;
 
     /**
      * 登录
@@ -92,5 +100,48 @@ public class UserController {
         return resp;
     }
 
+    /**
+     * 获取当前登录用户基本信息（运维App端）
+     * @param request
+     * @return
+     */
+    @GetMapping("/profile")
+    public AppUserProfileResp getUserProfile(HttpServletRequest request) {
+        Integer userId = getUserIdFromToken(request);
+        if (userId == null) {
+            return null;
+        }
+        return userService.getUserProfile(userId);
+    }
 
+    /**
+     * 修改密码（运维App端，短信验证码+新密码）
+     * @param req
+     * @return
+     */
+    @PutMapping("/password")
+    public boolean updatePassword(@RequestBody AppUpdatePwdReq req) {
+        return userService.updatePassword(req);
+    }
+
+    /**
+     * 从请求头中解析JWT获取userId
+     */
+    private Integer getUserIdFromToken(HttpServletRequest request) {
+        String token = request.getHeader("access_token");
+        if (token == null || token.isEmpty()) {
+            return null;
+        }
+        try {
+            Claims claims = JwtUtil.parseJWT(jwtSecret, token);
+            Object userIdObj = claims.get("userId");
+            if (userIdObj instanceof Integer) {
+                return (Integer) userIdObj;
+            }
+            return Integer.valueOf(userIdObj.toString());
+        } catch (Exception e) {
+            log.error("解析JWT失败", e);
+            return null;
+        }
+    }
 }

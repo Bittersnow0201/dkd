@@ -9,7 +9,9 @@ import com.dkd.config.constant.LoginType;
 import com.dkd.dao.UserDao;
 import com.dkd.entity.UserEntity;
 import com.dkd.http.dto.UserDTO;
+import com.dkd.http.request.AppUpdatePwdReq;
 import com.dkd.http.request.LoginReq;
+import com.dkd.http.response.AppUserProfileResp;
 import com.dkd.http.response.LoginResp;
 import com.dkd.service.PartnerService;
 import com.dkd.service.UserService;
@@ -17,6 +19,7 @@ import com.dkd.sms.SmsSender;
 import com.dkd.utils.BCrypt;
 import com.google.common.base.Strings;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -46,8 +49,6 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
     @Autowired
     private SmsSender smsSender;
 
-    private UserDao userDao;
-
     @Override
     public LoginResp login(LoginReq req) throws IOException {
         if (req.getLoginType().equals(LoginType.LOGIN_ADMIN.getCode())) {
@@ -65,6 +66,35 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
         resp.setMsg("不存在该账户");
 
         return resp;
+    }
+
+    @Override
+    public AppUserProfileResp getUserProfile(Integer userId) {
+        UserEntity entity = this.getById(userId);
+        if (entity == null) {
+            return null;
+        }
+        AppUserProfileResp resp = new AppUserProfileResp();
+        BeanUtils.copyProperties(entity, resp);
+        return resp;
+    }
+
+    @Override
+    public boolean updatePassword(AppUpdatePwdReq req) {
+        // 校验短信验证码
+        String code = redisTemplate.opsForValue().get(req.getMobile());
+        if (Strings.isNullOrEmpty(code) || !code.equals(req.getCode())) {
+            return false;
+        }
+        // 根据手机号查询用户
+        UserEntity userEntity = this.getOne(Wrappers.<UserEntity>lambdaQuery().eq(UserEntity::getMobile, req.getMobile()));
+        if (userEntity == null) {
+            return false;
+        }
+        // BCrypt加密新密码并更新
+        String newPwd = BCrypt.hashpw(req.getNewPassword(), BCrypt.gensalt());
+        userEntity.setPassword(newPwd);
+        return this.updateById(userEntity);
     }
 
     @Override

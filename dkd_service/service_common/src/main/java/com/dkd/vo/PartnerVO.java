@@ -10,6 +10,10 @@ public class PartnerVO {
      */
     private String name;
     /**
+     * 账号
+     */
+    private String account;
+    /**
      * 联系人
      */
     private String contact;
