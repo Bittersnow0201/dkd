@@ -1,7 +1,5 @@
 package com.dkd.http.controller;
 
-import com.dkd.config.constant.TaskStatus;
-import com.dkd.entity.TaskEntity;
 import com.dkd.entity.TaskStatusEntity;
 import com.dkd.entity.TaskTypeEntity;
 import com.dkd.http.request.CreateTaskReq;
@@ -86,7 +84,21 @@ public class TaskController {
         return taskService.getTaskTypeList();
     }
 
+    //update-begin---author:admin ---date:20260715  for：【帝可得】设备详情-补货/维修次数-----------
+    /** 设备补货次数 */
+    @GetMapping("/supplyCount/{innerCode}/{start}/{end}")
+    public Integer supplyCount(@PathVariable String innerCode,
+                               @PathVariable String start,
+                               @PathVariable String end) {
+        return taskService.supplyCount(innerCode, start, end);
+    }
 
-
-
+    /** 设备维修次数 */
+    @GetMapping("/repairCount/{innerCode}/{start}/{end}")
+    public Integer repairCount(@PathVariable String innerCode,
+                               @PathVariable String start,
+                               @PathVariable String end) {
+        return taskService.repairCount(innerCode, start, end);
+    }
+    //update-end---author:admin ---date:20260715  for：【帝可得】设备详情-补货/维修次数-----------
 }

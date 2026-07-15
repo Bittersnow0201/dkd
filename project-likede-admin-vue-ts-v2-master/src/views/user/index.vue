@@ -74,7 +74,7 @@
           label="角色"
         >
           <template slot-scope="scope">
-            <span>{{ scope.row.role.roleName }}</span>
+            <span>{{ (scope.row.role && scope.row.role.roleName) || '' }}</span>
           </template>
         </el-table-column>
         <el-table-column
@@ -111,13 +111,13 @@
 
     <user-create-dialog
       :dialog-visible.sync="createDialogVisible"
-      @refreshList="searchUser"
+      @refreshList="refreshListAfterMutation"
     />
 
     <user-edit-dialog
       :dialog-visible.sync="editDialogVisible"
       :user="user"
-      @refreshList="searchUser"
+      @refreshList="refreshListAfterMutation"
     />
   </div>
 </template>
@@ -168,6 +168,11 @@ export default class extends mixins(MixinTools) {
     const { data } = await searchUser(this.listQuery)
     this.listData = data
     this.listLoading = false
+  }
+
+  private async refreshListAfterMutation() {
+    this.listQuery.pageIndex = 1
+    await this.searchUser()
   }
 
   // 重置分页pageIndex

@@ -1,6 +1,7 @@
 package com.dkd.http.controller;
 
 import com.dkd.entity.SkuEntity;
+import com.dkd.file.FileManager;
 import com.dkd.service.SkuService;
 import com.dkd.vo.Pager;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/sku")
@@ -19,6 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class SkuController {
 
     private final SkuService skuService;
+    //update-begin---author:admin ---date:20260714  for：【帝可得】运营PC端-图片上传-----------
+    private final FileManager fileManager;
+    //update-end---author:admin ---date:20260714  for：【帝可得】运营PC端-图片上传-----------
 
     @GetMapping("/search")
     public Pager<SkuEntity> findPage(
@@ -39,4 +44,14 @@ public class SkuController {
         sku.setSkuId(Long.valueOf(skuId));
         return skuService.update(sku);
     }
+
+    //update-begin---author:admin ---date:20260714  for：【帝可得】运营PC端-图片上传-----------
+    /**
+     * 图片上传（人员头像、商品图、设备类型图等共用）
+     */
+    @PostMapping("/fileUpload")
+    public String fileUpload(@RequestParam("fileName") MultipartFile fileName) {
+        return fileManager.uploadFile(fileName);
+    }
+    //update-end---author:admin ---date:20260714  for：【帝可得】运营PC端-图片上传-----------
 }

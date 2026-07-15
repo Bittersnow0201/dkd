@@ -2,9 +2,11 @@ package com.dkd.http.controller;
 
 import com.dkd.entity.UserEntity;
 import com.dkd.http.request.LoginReq;
+import com.dkd.http.request.UserReq;
 import com.dkd.http.response.LoginResp;
 import com.dkd.http.response.UserResp;
 import com.dkd.service.UserService;
+import com.dkd.vo.Pager;
 import com.google.code.kaptcha.impl.DefaultKaptcha;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -83,14 +85,48 @@ public class UserController {
      */
     @GetMapping("/{id}")
     public UserResp getUserById(@PathVariable Integer id) {
-        UserEntity entity = userService.getById(id);
-        if (entity == null) {return null;}
-        UserResp resp = new UserResp();
-        resp.setId(entity.getId());
-        resp.setUserName(entity.getUserName());
-        resp.setRegionId(entity.getRegionId());
-        return resp;
+        //update-begin---author:admin ---date:20260714  for：【帝可得】运营PC端-获取用户基本信息-----------
+        return userService.getUserInfo(id);
+        //update-end---author:admin ---date:20260714  for：【帝可得】运营PC端-获取用户基本信息-----------
     }
 
+    //update-begin---author:admin ---date:20260714  for：【帝可得】运营PC端-人员列表管理-----------
+    /**
+     * 人员搜索(列表页)
+     */
+    @GetMapping("/search")
+    public Pager<UserEntity> search(
+            @RequestParam(value = "pageIndex", required = false, defaultValue = "1") long pageIndex,
+            @RequestParam(value = "pageSize", required = false, defaultValue = "10") long pageSize,
+            @RequestParam(value = "userName", required = false, defaultValue = "") String userName,
+            @RequestParam(value = "roleId", required = false, defaultValue = "0") Integer roleId,
+            @RequestParam(value = "isRepair", required = false) Boolean isRepair) {
+        return userService.findPage(pageIndex, pageSize, userName, roleId, isRepair);
+    }
+
+    /**
+     * 新增人员
+     */
+    @PostMapping
+    public boolean add(@RequestBody UserReq req) {
+        return userService.addUser(req);
+    }
+
+    /**
+     * 修改人员
+     */
+    @PutMapping("/{id}")
+    public boolean update(@PathVariable Integer id, @RequestBody UserReq req) {
+        return userService.updateUser(id, req);
+    }
+
+    /**
+     * 删除人员
+     */
+    @DeleteMapping("/{id}")
+    public boolean delete(@PathVariable Integer id) {
+        return userService.removeById(id);
+    }
+    //update-end---author:admin ---date:20260714  for：【帝可得】运营PC端-人员列表管理-----------
 
 }

@@ -40,4 +40,16 @@ public interface TaskService extends IService<TaskEntity> {
      * @return
      */
     List<TaskTypeEntity> getTaskTypeList();
+
+    //update-begin---author:admin ---date:20260715  for：【帝可得】设备详情-补货/维修次数-----------
+    /**
+     * 设备补货次数
+     */
+    Integer supplyCount(String innerCode, String start, String end);
+
+    /**
+     * 设备维修次数
+     */
+    Integer repairCount(String innerCode, String start, String end);
+    //update-end---author:admin ---date:20260715  for：【帝可得】设备详情-补货/维修次数-----------
 }

@@ -4,17 +4,24 @@ import cn.elegent.token.dto.RefreshDTO;
 import cn.elegent.token.refresh.service.TokenService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.dkd.config.constant.LoginType;
 import com.dkd.dao.UserDao;
+import com.dkd.entity.RoleEntity;
 import com.dkd.entity.UserEntity;
+import com.dkd.exception.LogicException;
 import com.dkd.http.dto.UserDTO;
 import com.dkd.http.request.LoginReq;
+import com.dkd.http.request.UserReq;
 import com.dkd.http.response.LoginResp;
+import com.dkd.http.response.UserResp;
 import com.dkd.service.PartnerService;
+import com.dkd.service.RoleService;
 import com.dkd.service.UserService;
 import com.dkd.sms.SmsSender;
 import com.dkd.utils.BCrypt;
+import com.dkd.vo.Pager;
 import com.google.common.base.Strings;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +32,10 @@ import java.io.IOException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -45,6 +55,11 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
 
     @Autowired
     private SmsSender smsSender;
+
+    //update-begin---author:admin ---date:20260714  for：【帝可得】运营PC端-人员管理-----------
+    @Autowired
+    private RoleService roleService;
+    //update-end---author:admin ---date:20260714  for：【帝可得】运营PC端-人员管理-----------
 
     private UserDao userDao;
 
@@ -188,5 +203,100 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
         return resp;
     }
 
+    //update-begin---author:admin ---date:20260714  for：【帝可得】运营PC端-人员管理-----------
+    @Override
+    public Pager<UserEntity> findPage(long pageIndex, long pageSize, String userName, Integer roleId, Boolean isRepair) {
+        Page<UserEntity> page = new Page<>(pageIndex, pageSize);
+        LambdaQueryWrapper<UserEntity> wrapper = new LambdaQueryWrapper<>();
+        if (!Strings.isNullOrEmpty(userName)) {
+            wrapper.like(UserEntity::getUserName, userName);
+        }
+        if (roleId != null && roleId > 0) {
+            wrapper.eq(UserEntity::getRoleId, roleId);
+        }
+        if (isRepair != null) {
+            wrapper.eq(UserEntity::getRoleCode, Boolean.TRUE.equals(isRepair) ? "1003" : "1002");
+        }
+        //update-begin---author:admin ---date:20260715  for：【帝可得】人员列表可见管理员及新用户排前-----------
+        // 原逻辑排除 roleId=1 会导致「新增管理员后列表看不到」；按 id 倒序，新建人员会出现在列表前面
+        wrapper.orderByDesc(UserEntity::getId);
+        //update-end---author:admin ---date:20260715  for：【帝可得】人员列表可见管理员及新用户排前-----------
+        this.page(page, wrapper);
+
+        Map<Integer, RoleEntity> roleMap = roleService.list().stream()
+                .collect(Collectors.toMap(RoleEntity::getRoleId, Function.identity(), (a, b) -> a));
+        page.getRecords().forEach(u -> {
+            u.setPassword("");
+            u.setRole(roleMap.get(u.getRoleId()));
+        });
+        return Pager.build(page);
+    }
+
+    @Override
+    public UserResp getUserInfo(Integer id) {
+        UserEntity entity = this.getById(id);
+        if (entity == null) {
+            return null;
+        }
+        UserResp resp = new UserResp();
+        resp.setId(entity.getId());
+        resp.setUserId(entity.getId());
+        resp.setUserName(entity.getUserName());
+        resp.setRegionId(entity.getRegionId());
+        resp.setRegionName(entity.getRegionName());
+        resp.setMobile(entity.getMobile());
+        resp.setImage(entity.getImage());
+        resp.setRoleId(entity.getRoleId());
+        resp.setRoleCode(entity.getRoleCode());
+        resp.setStatus(entity.getStatus());
+        RoleEntity role = roleService.getById(entity.getRoleId());
+        if (role != null) {
+            resp.setRoleName(role.getRoleName());
+        }
+        return resp;
+    }
+
+    @Override
+    public boolean addUser(UserReq req) {
+        RoleEntity role = roleService.getById(req.getRoleId());
+        if (role == null) {
+            throw new LogicException("角色不存在");
+        }
+        UserEntity user = new UserEntity();
+        user.setUserName(req.getUserName());
+        user.setRegionId(Long.valueOf(req.getRegionId()));
+        user.setRegionName(req.getRegionName());
+        user.setMobile(req.getMobile());
+        user.setLoginName(req.getMobile());
+        user.setRoleId(req.getRoleId());
+        user.setRoleCode(role.getRoleCode());
+        user.setStatus(req.getStatus());
+        user.setImage(req.getImage());
+        return this.save(user);
+    }
+
+    @Override
+    public boolean updateUser(Integer id, UserReq req) {
+        UserEntity exist = this.getById(id);
+        if (exist == null) {
+            throw new LogicException("人员不存在");
+        }
+        RoleEntity role = roleService.getById(req.getRoleId());
+        if (role == null) {
+            throw new LogicException("角色不存在");
+        }
+        UserEntity user = new UserEntity();
+        user.setId(id);
+        user.setUserName(req.getUserName());
+        user.setRegionId(Long.valueOf(req.getRegionId()));
+        user.setRegionName(req.getRegionName());
+        user.setMobile(req.getMobile());
+        user.setRoleId(req.getRoleId());
+        user.setRoleCode(role.getRoleCode());
+        user.setStatus(req.getStatus());
+        user.setImage(req.getImage());
+        return this.updateById(user);
+    }
+    //update-end---author:admin ---date:20260714  for：【帝可得】运营PC端-人员管理-----------
 
 }
