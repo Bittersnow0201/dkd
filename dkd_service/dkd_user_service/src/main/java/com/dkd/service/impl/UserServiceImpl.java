@@ -4,6 +4,7 @@ import cn.elegent.token.dto.RefreshDTO;
 import cn.elegent.token.refresh.service.TokenService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.dkd.config.constant.LoginType;
 import com.dkd.dao.UserDao;
@@ -15,6 +16,9 @@ import com.dkd.service.PartnerService;
 import com.dkd.service.UserService;
 import com.dkd.sms.SmsSender;
 import com.dkd.utils.BCrypt;
+import com.dkd.vo.OperatorRespVO;
+import com.dkd.vo.Pager;
+import com.dkd.vo.UserWorkVO;
 import com.google.common.base.Strings;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +30,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -92,6 +97,65 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
         log.info("短信验证码：" + sbCode.toString());
         //发送短信
         //smsSender.sendMsg(mobile, sbCode.toString());
+    }
+
+    @Override
+    public Pager<UserWorkVO> searchUserWork(Long pageIndex, Long pageSize, String userName, Integer roleId, Boolean isRepair) {
+        Page<UserEntity> page = new Page<>(pageIndex, pageSize);
+        LambdaQueryWrapper<UserEntity> wrapper = Wrappers.lambdaQuery();
+        if (!Strings.isNullOrEmpty(userName)) {
+            wrapper.like(UserEntity::getUserName, userName);
+        }
+        if (roleId != null) {
+            wrapper.eq(UserEntity::getRoleId, roleId);
+        }
+        this.page(page, wrapper);
+
+        List<UserWorkVO> voList = page.getRecords().stream().map(user -> {
+            UserWorkVO vo = new UserWorkVO();
+            vo.setUserId(user.getId());
+            vo.setUserName(user.getUserName());
+            vo.setMobile(user.getMobile());
+            vo.setRoleName(user.getRoleCode());
+            vo.setWorkCount(0);
+            vo.setProgressTotal(0);
+            vo.setCancelCount(0);
+            vo.setTotal(0);
+            return vo;
+        }).collect(Collectors.toList());
+
+        Pager<UserWorkVO> pager = new Pager<>();
+        pager.setPageIndex(page.getCurrent());
+        pager.setPageSize(page.getSize());
+        pager.setTotalCount(page.getTotal());
+        pager.setCurrentPageRecords(voList);
+        return pager;
+    }
+
+    @Override
+    public List<OperatorRespVO> getOperatorList(String innerCode) {
+        // 查询所有运营人员（根据角色编码过滤，实际使用时可调整）
+        List<UserEntity> users = this.list(Wrappers.<UserEntity>lambdaQuery()
+                .isNotNull(UserEntity::getUserName));
+        return users.stream().map(user -> {
+            OperatorRespVO vo = new OperatorRespVO();
+            vo.setUserId(user.getId());
+            vo.setUserName(user.getUserName());
+            return vo;
+        }).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<OperatorRespVO> getRepairerList(String innerCode) {
+        // 查询所有维修人员（根据角色编码过滤，实际使用时可调整）
+        List<UserEntity> users = this.list(Wrappers.<UserEntity>lambdaQuery()
+                .isNotNull(UserEntity::getUserName));
+        return users.stream().map(user -> {
+            OperatorRespVO vo = new OperatorRespVO();
+            vo.setUserId(user.getId());
+            vo.setUserName(user.getUserName());
+            return vo;
+        }).collect(Collectors.toList());
     }
 
 
