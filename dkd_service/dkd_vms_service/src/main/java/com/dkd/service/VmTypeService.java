@@ -8,5 +8,6 @@ public interface VmTypeService extends IService<VmTypeEntity> {
 
     Pager<VmTypeEntity> search(long pageIndex, long pageSize, String name);
 
+    boolean delete(Integer typeId);
     VmTypeEntity getDetail(Integer typeId);
 }

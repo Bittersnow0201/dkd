@@ -4,6 +4,13 @@ import com.dkd.entity.VmTypeEntity;
 import com.dkd.service.VmTypeService;
 import com.dkd.vo.Pager;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * 运营PC端-售货机管理-设备类型管理
+ */
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,14 +33,20 @@ public class VmTypeController {
     public Pager<VmTypeEntity> search(
             @RequestParam(value = "pageIndex", required = false, defaultValue = "1") long pageIndex,
             @RequestParam(value = "pageSize", required = false, defaultValue = "10") long pageSize,
-            @RequestParam(value = "name", required = false) String name) {
+            @RequestParam(value = "name", required = false, defaultValue = "") String name) {
         return vmTypeService.search(pageIndex, pageSize, name);
+    }
+
+    /** 全部售货机类型 */
+    @GetMapping("/all")
+    public List<VmTypeEntity> getAll() {
+        return vmTypeService.list();
     }
 
     /** 售货机类型详情 */
     @GetMapping("/{typeId}")
     public VmTypeEntity detail(@PathVariable Integer typeId) {
-        return vmTypeService.getDetail(typeId);
+        return vmTypeService.getById(typeId);
     }
 
     /** 新增售货机类型 */

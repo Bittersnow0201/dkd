@@ -42,4 +42,10 @@ public class UserEntity implements Serializable{
      * 是否启用
      */
     private Boolean status;
+
+    //update-begin---author:admin ---date:20260714  for：【帝可得】运营PC端-人员列表关联角色-----------
+    /** 角色信息（非表字段） */
+    @TableField(exist = false)
+    private RoleEntity role;
+    //update-end---author:admin ---date:20260714  for：【帝可得】运营PC端-人员列表关联角色-----------
 }

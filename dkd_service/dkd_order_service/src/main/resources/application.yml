@@ -4,3 +4,12 @@ spring:
     username: root
     password: root123
     driver-class-name: com.mysql.cj.jdbc.Driver
+
+# MQTT配置（用于与售货机终端通信）
+elegent:
+  ac:
+    type: mqtt
+    host: 192.168.200.128
+    port: 1883
+    username: admin
+    password: public

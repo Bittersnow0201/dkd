@@ -7,6 +7,8 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.time.LocalDateTime;
+
 /**
  * 货道
  */
@@ -39,5 +41,5 @@ public class ChannelEntity extends AbstractEntity {
     private Integer currentCapacity;
 
     @TableField("last_supply_time")
-    private java.time.LocalDateTime lastSupplyTime;
+    private LocalDateTime lastSupplyTime;
 }

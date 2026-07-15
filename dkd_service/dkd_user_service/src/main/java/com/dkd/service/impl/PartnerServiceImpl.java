@@ -187,6 +187,19 @@ public class PartnerServiceImpl extends ServiceImpl<PartnerDao, PartnerEntity> i
     }
 
     @Override
+    public Boolean create(PartnerEntity partner) {
+        // BCrypt加密密码
+        String encodedPwd = BCrypt.hashpw(partner.getPassword(), BCrypt.gensalt());
+        partner.setPassword(encodedPwd);
+        return this.save(partner);
+    }
+
+    @Override
+    public Boolean deleteById(Integer id) {
+        return this.removeById(id);
+    }
+
+    @Override
     public Boolean resetPwd(Integer id) {
         PartnerEntity partner = this.getById(id);
         if (partner == null) {

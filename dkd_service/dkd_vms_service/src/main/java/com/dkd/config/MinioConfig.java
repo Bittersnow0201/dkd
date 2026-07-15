@@ -23,12 +23,11 @@ public class MinioConfig {
     @Value("${minio.secretKey:minioadmin}")
     private String secretKey;
 
-    @Value("${minio.bucketName:dkd-images}")
+    /** Nacos 里字段名为 minio.bucket，兼容 bucketName */
+    @Value("${minio.bucket:${minio.bucketName:dkd-images}}")
     private String bucketName;
 
-    /**
-     * 浏览器可访问的地址前缀；内网 endpoint 与对外访问地址不一致时配置
-     */
+    /** 浏览器可访问的 MinIO 地址（用于拼接图片 URL） */
     @Value("${minio.readPath:}")
     private String readPath;
 
@@ -38,6 +37,10 @@ public class MinioConfig {
                 .endpoint(endpoint)
                 .credentials(accessKey, secretKey)
                 .build();
+    }
+
+    public String getReadPath() {
+        return readPath == null || readPath.isEmpty() ? endpoint : readPath;
     }
 }
 //update-end---author:admin ---date:20260710  for：【帝可得】合作商PC端-图片上传功能-----------

@@ -168,7 +168,8 @@ export default class extends Vue {
 
   private async roleList() {
     const { data } = await roleList()
-    this.roles = data
+    // 与新建一致：展示全部角色（含管理员）
+    this.roles = data || []
   }
 
   private async searchRegion() {
