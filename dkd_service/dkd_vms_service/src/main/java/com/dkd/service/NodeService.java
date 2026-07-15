@@ -2,6 +2,7 @@ package com.dkd.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.dkd.entity.NodeEntity;
+import com.dkd.vo.NodeCollectVO;
 import com.dkd.vo.NodeVO;
 import com.dkd.vo.NodeVmDetailVO;
 import com.dkd.vo.Pager;
@@ -33,4 +34,9 @@ public interface NodeService extends IService<NodeEntity> {
      */
     List<NodeVmDetailVO> getVmList(Long nodeId);
     //update-end---author:admin ---date:20260713  for：【帝可得】运营PC端-点位管理功能-----------
+
+    /**
+     * 合作商点位汇总统计
+     */
+    List<NodeCollectVO> nodeCollect();
 }

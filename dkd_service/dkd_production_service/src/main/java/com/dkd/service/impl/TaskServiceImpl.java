@@ -17,10 +17,15 @@ import com.dkd.feign.dto.UserResp;
 import com.dkd.http.request.CreateTaskReq;
 import com.dkd.http.request.TaskDetailReq;
 import com.dkd.http.request.TaskSearchRequest;
+import com.dkd.http.request.UserWorkReq;
 import com.dkd.service.TaskService;
+import com.dkd.vo.CollectReportVO;
 import com.dkd.vo.Pager;
+import com.dkd.vo.TaskReportInfoVO;
 import com.dkd.vo.TaskTypeVO;
 import com.dkd.vo.TaskVO;
+import com.dkd.vo.UserWorkTop10VO;
+import com.dkd.vo.UserWorkVO;
 import com.google.common.base.Strings;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,6 +36,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -54,15 +60,17 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
     public Boolean createTask(CreateTaskReq req) {
         String userName = null;
         Long regionId = null;
-        // 通过Feign调用user-service获取用户信息
-        try {
-            UserResp userResp = userService.getUserById(req.getUserId());
-            if (userResp != null) {
-                userName = userResp.getUserName();
-                regionId = userResp.getRegionId();
+        // 通过Feign调用user-service获取用户信息（仅当userId不为null时）
+        if (req.getUserId() != null) {
+            try {
+                UserResp userResp = userService.getUserById(req.getUserId());
+                if (userResp != null) {
+                    userName = userResp.getUserName();
+                    regionId = userResp.getRegionId();
+                }
+            } catch (Exception e) {
+                log.warn("调用user-service获取用户信息失败, userId: {}", req.getUserId(), e);
             }
-        } catch (Exception e) {
-            log.warn("调用user-service获取用户信息失败, userId: {}", req.getUserId(), e);
         }
 
         // 创建工单
@@ -218,6 +226,146 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
     @Override
     public List<TaskTypeEntity> getTaskTypeList() {
         return taskTypeDao.selectList(null);
+    }
+
+    @Override
+    public List<TaskReportInfoVO> getTaskReportInfo(String start, String end) {
+        // 解析时间范围
+        LocalDateTime startTime = LocalDateTime.parse(start, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        LocalDateTime endTime = LocalDateTime.parse(end, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+
+        // 查询指定时间范围内的工单
+        LambdaQueryWrapper<TaskEntity> wrapper = Wrappers.lambdaQuery();
+        wrapper.ge(TaskEntity::getCreateTime, startTime);
+        wrapper.le(TaskEntity::getCreateTime, endTime);
+        List<TaskEntity> taskList = taskDao.selectList(wrapper);
+
+        int total = taskList.size();
+        long completedTotal = taskList.stream().filter(t -> TaskStatus.TASK_STATUS_FINISH.equals(t.getTaskStatus())).count();
+        long cancelTotal = taskList.stream().filter(t -> TaskStatus.TASK_STATUS_CANCEL.equals(t.getTaskStatus())).count();
+        long progressTotal = taskList.stream().filter(t -> !TaskStatus.TASK_STATUS_FINISH.equals(t.getTaskStatus())
+                && !TaskStatus.TASK_STATUS_CANCEL.equals(t.getTaskStatus())).count();
+        long workerCount = taskList.stream().map(TaskEntity::getUserId).distinct().filter(java.util.Objects::nonNull).count();
+
+        // 分别统计运维和运营
+        List<TaskReportInfoVO> result = new ArrayList<>();
+
+        TaskReportInfoVO repairVO = new TaskReportInfoVO();
+        repairVO.setRepair(true);
+        repairVO.setDate(start.split(" ")[0]);
+        repairVO.setTotal((int) taskList.stream().filter(t -> TaskType.TASK_TYPE_REPAIR.equals(t.getProductTypeId())).count());
+        repairVO.setCompletedTotal(0);
+        repairVO.setCancelTotal(0);
+        repairVO.setProgressTotal(0);
+        repairVO.setWorkerCount(0);
+
+        TaskReportInfoVO operationVO = new TaskReportInfoVO();
+        operationVO.setRepair(false);
+        operationVO.setDate(start.split(" ")[0]);
+        operationVO.setTotal(total);
+        operationVO.setCompletedTotal((int) completedTotal);
+        operationVO.setCancelTotal((int) cancelTotal);
+        operationVO.setProgressTotal((int) progressTotal);
+        operationVO.setWorkerCount((int) workerCount);
+
+        result.add(repairVO);
+        result.add(operationVO);
+        return result;
+    }
+
+    @Override
+    public List<CollectReportVO> getCollectReport(String start, String end) {
+        LocalDate startDate = LocalDate.parse(start, DateTimeFormatter.ISO_LOCAL_DATE);
+        LocalDate endDate = LocalDate.parse(end, DateTimeFormatter.ISO_LOCAL_DATE);
+
+        List<CollectReportVO> result = new ArrayList<>();
+        LocalDate currentDate = startDate;
+        while (!currentDate.isAfter(endDate)) {
+            LocalDateTime dayStart = currentDate.atStartOfDay();
+            LocalDateTime dayEnd = currentDate.atTime(LocalTime.MAX);
+
+            LambdaQueryWrapper<TaskEntity> wrapper = Wrappers.lambdaQuery();
+            wrapper.ge(TaskEntity::getCreateTime, dayStart);
+            wrapper.le(TaskEntity::getCreateTime, dayEnd);
+            List<TaskEntity> dayTasks = taskDao.selectList(wrapper);
+
+            CollectReportVO vo = new CollectReportVO();
+            vo.setCollectDate(currentDate.format(DateTimeFormatter.ISO_LOCAL_DATE));
+            vo.setFinishCount((int) dayTasks.stream().filter(t -> TaskStatus.TASK_STATUS_FINISH.equals(t.getTaskStatus())).count());
+            vo.setProgressCount((int) dayTasks.stream().filter(t -> !TaskStatus.TASK_STATUS_FINISH.equals(t.getTaskStatus())
+                    && !TaskStatus.TASK_STATUS_CANCEL.equals(t.getTaskStatus())).count());
+            vo.setCancelCount((int) dayTasks.stream().filter(t -> TaskStatus.TASK_STATUS_CANCEL.equals(t.getTaskStatus())).count());
+            result.add(vo);
+
+            currentDate = currentDate.plusDays(1);
+        }
+        return result;
+    }
+
+    @Override
+    public List<UserWorkTop10VO> getUserWorkTop10(String start, String end, Boolean isRepair, Long regionId) {
+        LocalDate startDate = LocalDate.parse(start, DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        LocalDateTime startTime = startDate.atStartOfDay();
+        LocalDate endDate = LocalDate.parse(end, DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        LocalDateTime endTime = endDate.atTime(LocalTime.MAX);
+
+        LambdaQueryWrapper<TaskEntity> wrapper = Wrappers.lambdaQuery();
+        wrapper.ge(TaskEntity::getCreateTime, startTime);
+        wrapper.le(TaskEntity::getCreateTime, endTime);
+        wrapper.eq(TaskEntity::getTaskStatus, TaskStatus.TASK_STATUS_FINISH);
+        if (isRepair != null && isRepair) {
+            wrapper.eq(TaskEntity::getProductTypeId, TaskType.TASK_TYPE_REPAIR);
+        }
+        if (regionId != null && regionId > 0) {
+            wrapper.eq(TaskEntity::getRegionId, regionId);
+        }
+        wrapper.isNotNull(TaskEntity::getUserId);
+
+        List<TaskEntity> taskList = taskDao.selectList(wrapper);
+
+        // 按用户分组统计
+        Map<Integer, List<TaskEntity>> userGroup = taskList.stream()
+                .collect(Collectors.groupingBy(TaskEntity::getUserId));
+
+        List<UserWorkTop10VO> result = userGroup.entrySet().stream()
+                .map(entry -> {
+                    UserWorkTop10VO vo = new UserWorkTop10VO();
+                    vo.setUserName(entry.getValue().get(0).getUserName());
+                    vo.setWorkCount(entry.getValue().size());
+                    return vo;
+                })
+                .sorted((a, b) -> b.getWorkCount().compareTo(a.getWorkCount()))
+                .limit(10)
+                .collect(Collectors.toList());
+
+        return result;
+    }
+
+    @Override
+    public UserWorkVO getUserWork(UserWorkReq req) {
+        LambdaQueryWrapper<TaskEntity> wrapper = Wrappers.lambdaQuery();
+        if (req.getUserId() != null) {
+            wrapper.eq(TaskEntity::getUserId, req.getUserId());
+        }
+        if (!Strings.isNullOrEmpty(req.getStart())) {
+            LocalDateTime startTime = LocalDateTime.parse(req.getStart(), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+            wrapper.ge(TaskEntity::getCreateTime, startTime);
+        }
+        if (!Strings.isNullOrEmpty(req.getEnd())) {
+            LocalDateTime endTime = LocalDateTime.parse(req.getEnd(), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+            wrapper.le(TaskEntity::getCreateTime, endTime);
+        }
+
+        List<TaskEntity> taskList = taskDao.selectList(wrapper);
+
+        UserWorkVO vo = new UserWorkVO();
+        vo.setUserId(req.getUserId());
+        vo.setTotal(taskList.size());
+        vo.setWorkCount((int) taskList.stream().filter(t -> TaskStatus.TASK_STATUS_FINISH.equals(t.getTaskStatus())).count());
+        vo.setProgressTotal((int) taskList.stream().filter(t -> !TaskStatus.TASK_STATUS_FINISH.equals(t.getTaskStatus())
+                && !TaskStatus.TASK_STATUS_CANCEL.equals(t.getTaskStatus())).count());
+        vo.setCancelCount((int) taskList.stream().filter(t -> TaskStatus.TASK_STATUS_CANCEL.equals(t.getTaskStatus())).count());
+        return vo;
     }
 
     /**

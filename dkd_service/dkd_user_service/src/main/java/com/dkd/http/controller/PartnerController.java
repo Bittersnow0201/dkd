@@ -10,6 +10,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 /**
  * 合作商控制器
  */
@@ -74,6 +76,15 @@ public class PartnerController {
     @GetMapping("/resetPwd/{id}")
     public Boolean resetPwd(@PathVariable Integer id) {
         return partnerService.resetPwd(id);
+    }
+
+    /**
+     * 获取合作商总数
+     */
+    @GetMapping("/count")
+    public Map<String, Long> count() {
+        long total = partnerService.count();
+        return java.util.Collections.singletonMap("count", total);
     }
 }
 //update-end---author:admin ---date:20260710  for：【帝可得】合作商PC端-合作商信息管理功能-----------
