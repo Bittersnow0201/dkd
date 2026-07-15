@@ -18,4 +18,6 @@ public class OrderSearchReq {
 
     private String endDate;
 
+    private String openId;
+
 }
