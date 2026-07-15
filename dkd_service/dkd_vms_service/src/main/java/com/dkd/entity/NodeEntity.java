@@ -37,6 +37,12 @@ public class NodeEntity implements Serializable {
     @TableField("area_code")
     private Integer areaCode;
 
+    @TableField("lat")
+    private String lat;
+
+    @TableField("lon")
+    private String lon;
+
     @TableField(exist = false)
     private Integer vmCount;
 }

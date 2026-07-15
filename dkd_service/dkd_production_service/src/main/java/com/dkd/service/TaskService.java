@@ -6,6 +6,7 @@ import com.dkd.entity.TaskTypeEntity;
 import com.dkd.http.request.CreateTaskReq;
 import com.dkd.http.request.TaskSearchRequest;
 import com.dkd.vo.Pager;
+import com.dkd.vo.RankVO;
 import com.dkd.vo.TaskVO;
 
 import java.util.List;
@@ -44,4 +45,6 @@ public interface TaskService extends IService<TaskEntity> {
     boolean accept(String taskId);
 
     boolean complete(String taskId);
+
+    RankVO rank(Integer userId);
 }

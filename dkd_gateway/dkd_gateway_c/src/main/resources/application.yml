@@ -1,0 +1,36 @@
+spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lowerCaseServiceId: true
+      routes:
+        # 小程序 - 售货机服务
+        - id: vm-service-miniapp
+          uri: lb://vm-service
+          predicates:
+            - Path=/microapp-api/vm/**
+          filters:
+            - StripPrefix=1
+        # 小程序 - 订单服务
+        - id: order-service-miniapp
+          uri: lb://order-service
+          predicates:
+            - Path=/microapp-api/order/**
+          filters:
+            - StripPrefix=1
+        # 屏幕端 - 售货机服务
+        - id: vm-service-screen
+          uri: lb://vm-service
+          predicates:
+            - Path=/vm/**
+          filters:
+            - StripPrefix=0
+        # 屏幕端 - 订单服务
+        - id: order-service-screen
+          uri: lb://order-service
+          predicates:
+            - Path=/order/**
+          filters:
+            - StripPrefix=0

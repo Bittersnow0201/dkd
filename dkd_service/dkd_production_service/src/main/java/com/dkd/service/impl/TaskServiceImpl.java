@@ -19,6 +19,7 @@ import com.dkd.http.request.TaskDetailReq;
 import com.dkd.http.request.TaskSearchRequest;
 import com.dkd.service.TaskService;
 import com.dkd.vo.Pager;
+import com.dkd.vo.RankVO;
 import com.dkd.vo.TaskTypeVO;
 import com.dkd.vo.TaskVO;
 import com.google.common.base.Strings;
@@ -31,6 +32,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -52,6 +54,11 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean createTask(CreateTaskReq req) {
+        if (req == null || req.getUserId() == null) {
+            log.warn("createTask: 请求参数为空");
+            return false;
+        }
+
         String userName = null;
         Long regionId = null;
         // 通过Feign调用user-service获取用户信息
@@ -82,6 +89,9 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
         // 补货工单才需要保存补货明细
         if (TaskType.TASK_TYPE_SUPPLY.equals(req.getProductType()) && req.getDetails() != null) {
             for (TaskDetailReq detailReq : req.getDetails()) {
+                if (detailReq == null) {
+                    continue;
+                }
                 TaskDetailEntity detail = new TaskDetailEntity();
                 detail.setTaskId(task.getTaskId());
                 detail.setChannelCode(detailReq.getChannelCode());
@@ -174,7 +184,15 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
 
     @Override
     public boolean cancel(String taskId) {
+        if (taskId == null || taskId.trim().isEmpty()) {
+            log.warn("cancel: taskId为空");
+            return false;
+        }
         TaskEntity task = getById(taskId);
+        if (task == null) {
+            log.warn("cancel: 工单不存在, taskId: {}", taskId);
+            return false;
+        }
 
         task.setTaskStatus(TaskStatus.TASK_STATUS_CANCEL);
         return updateById(task);
@@ -222,7 +240,15 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
 
     @Override
     public boolean accept(String taskId) {
+        if (taskId == null || taskId.trim().isEmpty()) {
+            log.warn("accept: taskId为空");
+            return false;
+        }
         TaskEntity task = getById(taskId);
+        if (task == null) {
+            log.warn("accept: 工单不存在, taskId: {}", taskId);
+            return false;
+        }
         task.setUpdateTime(LocalDateTime.now());
         task.setTaskStatus(TaskStatus.TASK_STATUS_PROGRESS);
         return updateById(task);
@@ -230,10 +256,55 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
 
     @Override
     public boolean complete(String taskId) {
+        if (taskId == null || taskId.trim().isEmpty()) {
+            log.warn("complete: taskId为空");
+            return false;
+        }
         TaskEntity task = getById(taskId);
+        if (task == null) {
+            log.warn("complete: 工单不存在, taskId: {}", taskId);
+            return false;
+        }
         task.setUpdateTime(LocalDateTime.now());
         task.setTaskStatus(TaskStatus.TASK_STATUS_FINISH);
         return updateById(task);
+    }
+
+    @Override
+    public RankVO rank(Integer userId) {
+        if (userId == null) {
+            log.warn("rank: userId为空");
+            return new RankVO();
+        }
+
+        // 查询所有已完成工单
+        LambdaQueryWrapper<TaskEntity> wrapper = Wrappers.lambdaQuery();
+        wrapper.eq(TaskEntity::getTaskStatus, TaskStatus.TASK_STATUS_FINISH);
+        List<TaskEntity> list = taskDao.selectList(wrapper);
+
+        // 按userId分组统计完成数量
+        Map<Integer, Long> countMap = list.stream()
+                .collect(Collectors.groupingBy(TaskEntity::getUserId, Collectors.counting()));
+
+        // 按完成数量降序排列取前10
+        List<Map.Entry<Integer, Long>> top10 = countMap.entrySet().stream()
+                .sorted(Map.Entry.<Integer, Long>comparingByValue().reversed())
+                .limit(10)
+                .collect(Collectors.toList());
+
+        // 查找该用户排名
+        int rank = 0;
+        for (int i = 0; i < top10.size(); i++) {
+            if (top10.get(i).getKey().equals(userId)) {
+                rank = i + 1;
+                break;
+            }
+        }
+
+        RankVO vo = new RankVO();
+        vo.setTotal(10);
+        vo.setRank(rank);
+        return vo;
     }
 
     /**

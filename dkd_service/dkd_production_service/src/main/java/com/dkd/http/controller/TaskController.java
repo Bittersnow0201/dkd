@@ -10,6 +10,7 @@ import com.dkd.service.JobService;
 import com.dkd.service.TaskService;
 import com.dkd.service.TaskStatusService;
 import com.dkd.vo.Pager;
+import com.dkd.vo.RankVO;
 import com.dkd.vo.TaskVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +34,9 @@ public class TaskController {
      */
     @GetMapping("/complete/{taskId}")
     public boolean complete(@PathVariable String taskId) {
+        if (taskId == null || taskId.trim().isEmpty()) {
+            return false;
+        }
         return taskService.complete(taskId);
     }
 
@@ -41,6 +45,9 @@ public class TaskController {
      */
     @GetMapping("/accept/{taskId}")
     public boolean accept(@PathVariable String taskId) {
+        if (taskId == null || taskId.trim().isEmpty()) {
+            return false;
+        }
         return taskService.accept(taskId);
     }
 
@@ -49,6 +56,9 @@ public class TaskController {
      */
     @PostMapping("/create")
     public Boolean create(@RequestBody CreateTaskReq req) {
+        if (req == null) {
+            return false;
+        }
         return taskService.createTask(req);
     }
     /**
@@ -69,14 +79,27 @@ public class TaskController {
      * 拒绝/取消工单
      */
     @PostMapping("/cancel/{taskId}")
-    public boolean cancel(@PathVariable String taskId) {return taskService.cancel(taskId);}
+    public boolean cancel(@PathVariable String taskId) {
+        if (taskId == null || taskId.trim().isEmpty()) {
+            return false;
+        }
+        return taskService.cancel(taskId);
+    }
 
     /**
      * 获取工单详情
      */
     @GetMapping("/taskInfo/{taskId}")
     public TaskVO taskInfo(@PathVariable String taskId) {
-        return taskService.taskInfo(Long.valueOf(taskId));
+        if (taskId == null || taskId.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return taskService.taskInfo(Long.valueOf(taskId));
+        } catch (NumberFormatException e) {
+            log.warn("taskInfo: 无效的taskId: {}", taskId);
+            return null;
+        }
     }
 
     /**
@@ -84,13 +107,18 @@ public class TaskController {
      */
     @GetMapping("/supplyAlertValue")
     public Integer supplyAlertValue() {
-        return jobService.getAlertValue();
+        Integer value = jobService.getAlertValue();
+        return value != null ? value : 0;
     }
     /**
      * 设置自动补货工单阈值
      */
     @PostMapping("/autoSupplyConfig")
     public boolean autoSupplyConfig(@RequestBody Map<String, Integer> config) {
+        if (config == null || !config.containsKey("alertValue") || config.get("alertValue") == null) {
+            log.warn("autoSupplyConfig: 请求参数为空");
+            return false;
+        }
         return jobService.updateAlertValue(config.get("alertValue"));
     }
 
@@ -100,6 +128,14 @@ public class TaskController {
     @GetMapping("/taskType/list")
     public List<TaskTypeEntity> taskTypeList() {
         return taskService.getTaskTypeList();
+    }
+
+    /**
+     * 获取用户排名情况
+     */
+    @GetMapping("/rank/{userId}")
+    public RankVO rank(@PathVariable Integer userId) {
+        return taskService.rank(userId);
     }
 
 
