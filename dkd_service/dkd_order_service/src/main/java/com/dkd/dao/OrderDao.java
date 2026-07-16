@@ -42,6 +42,7 @@ public interface OrderDao extends BaseMapper<OrderEntity> {
      * 合作商分成汇总分页查询
      */
     List<PartnerCollectVO> partnerCollect(@Param("partnerName") String partnerName,
+                                          @Param("nodeName") String nodeName,
                                           @Param("start") String start,
                                           @Param("end") String end,
                                           @Param("offset") Long offset,
@@ -51,6 +52,7 @@ public interface OrderDao extends BaseMapper<OrderEntity> {
      * 合作商分成汇总总数
      */
     Long partnerCollectCount(@Param("partnerName") String partnerName,
+                             @Param("nodeName") String nodeName,
                              @Param("start") String start,
                              @Param("end") String end);
 

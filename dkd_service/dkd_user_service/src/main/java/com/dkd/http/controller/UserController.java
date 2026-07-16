@@ -142,6 +142,14 @@ public class UserController {
     public boolean updateUser(@PathVariable Integer id, @RequestBody UserReq req) {
         return userService.updateUser(id, req);
     }
+
+    /**
+     * 删除人员
+     */
+    @DeleteMapping("/{id}")
+    public boolean deleteUser(@PathVariable Integer id) {
+        return userService.removeById(id);
+    }
     //update-end---author:admin ---date:20260714  for：【帝可得】运营PC端-人员管理-----------
 
     /**

@@ -80,7 +80,7 @@
           <el-form-item
             :label="task.taskStatus === 3 ? '取消原因：' : '备注：'"
           >
-            {{ task.desc }}
+            {{ formatTaskDesc(task.desc) }}
           </el-form-item>
         </el-col>
         <!-- TODO: 1.投放工单有地址 2.备注有时候会显示到对话框外面 -->
@@ -226,6 +226,30 @@ export default class extends mixins(MixinTools) {
       this.$emit('refreshList')
     } catch (err) {
       console.log('err: ' + err)
+    }
+  }
+
+  /**
+   * 格式化工单备注（解析JSON展示关键信息）
+   */
+  private formatTaskDesc(desc: string) {
+    if (!desc) return ''
+    try {
+      const parsed = JSON.parse(desc)
+      if (parsed.innerCode && parsed.statusInfo) {
+        const statusNames: { [key: string]: string } = {
+          '1001': '出货模块',
+          '1002': '工控屏',
+          '1003': '支付模块'
+        }
+        const faultyParts = parsed.statusInfo
+          .filter((s: { statusCode: string; status: boolean }) => !s.status)
+          .map((s: { statusCode: string }) => statusNames[s.statusCode] || s.statusCode)
+        return `设备编号: ${parsed.innerCode}, 故障部件: ${faultyParts.join(', ') || '无'}`
+      }
+      return desc
+    } catch {
+      return desc
     }
   }
 }

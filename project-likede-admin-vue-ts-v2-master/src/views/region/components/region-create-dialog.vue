@@ -15,10 +15,10 @@
     >
       <el-form-item
         label="区域名称："
-        prop="regionName"
+        prop="name"
       >
         <el-input
-          v-model="form.regionName"
+          v-model="form.name"
           autocomplete="off"
           placeholder="请输入"
           maxlength="15"
@@ -85,7 +85,7 @@ export default class extends mixins(MixinTools) {
 
   // 验证规则
   private rules: object = {
-    regionName: [{ required: true, message: '请输入', trigger: 'change' }],
+    name: [{ required: true, message: '请输入', trigger: 'change' }],
     remark: [{ required: true, message: '请输入', trigger: 'change' }]
   }
 

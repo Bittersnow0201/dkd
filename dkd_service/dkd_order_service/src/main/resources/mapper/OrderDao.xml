@@ -60,6 +60,9 @@
         <if test="partnerName != null and partnerName != ''">
           AND p.name LIKE CONCAT('%', #{partnerName}, '%')
         </if>
+        <if test="nodeName != null and nodeName != ''">
+          AND o.node_name LIKE CONCAT('%', #{nodeName}, '%')
+        </if>
         GROUP BY DATE(o.create_time), o.owner_id, p.name, p.ratio
         ORDER BY DATE(o.create_time) DESC, o.owner_id
         LIMIT #{offset}, #{pageSize}
@@ -75,6 +78,9 @@
               AND o.create_time &lt;= #{end}
             <if test="partnerName != null and partnerName != ''">
               AND p.name LIKE CONCAT('%', #{partnerName}, '%')
+            </if>
+            <if test="nodeName != null and nodeName != ''">
+              AND o.node_name LIKE CONCAT('%', #{nodeName}, '%')
             </if>
             GROUP BY DATE(o.create_time), o.owner_id
         ) t

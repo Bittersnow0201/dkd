@@ -114,7 +114,7 @@ public class NodeServiceImpl extends ServiceImpl<NodeDao, NodeEntity> implements
     //update-begin---author:admin ---date:20260713  for：【帝可得】运营PC端-点位管理功能-----------
     @Override
     public Boolean addNode(NodeEntity node) {
-        return this.save(node);
+        return this.baseMapper.insert(node) > 0;
     }
 
     @Override

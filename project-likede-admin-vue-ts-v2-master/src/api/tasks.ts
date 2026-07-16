@@ -86,7 +86,7 @@ export const createTask = (data: TaskModelView) =>
 
 export const taskDetails = (taskId: string) =>
   request({
-    url: `/api/task-service/taskDetails/${taskId}`,
+    url: `/api/task-service/task/taskDetails/${taskId}`,
     method: 'get'
   })
 

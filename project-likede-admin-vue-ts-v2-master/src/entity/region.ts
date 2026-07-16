@@ -11,7 +11,7 @@ export interface RegionModelView {
     /**
      * 区域名称
      */
-    regionName: string;
+    name: string;
     /**
      * 备注
      */

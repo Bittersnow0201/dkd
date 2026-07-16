@@ -74,7 +74,7 @@
           <el-form-item
             label="设备地址："
           >
-            {{ order.addr.substring(order.addr.lastIndexOf('-') + 1) }}
+            {{ (order.addr || '').substring((order.addr || '').lastIndexOf('-') + 1) }}
           </el-form-item>
         </el-col>
       </el-row>

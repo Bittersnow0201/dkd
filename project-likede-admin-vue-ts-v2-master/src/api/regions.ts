@@ -9,7 +9,7 @@ export const defaultRegion: Region = {
 }
 
 export const defaultRegionModelView: RegionModelView = {
-  regionName: '',
+  name: '',
   remark: ''
 }
 

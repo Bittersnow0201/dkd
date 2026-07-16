@@ -33,22 +33,22 @@ export const getReportOrderCount = (params: object) => {
 
 // 本周总收入
 export const getReportAmountInfo = (params: { id: string; weekStartDate: string; startToday: Function }) => {
-  return getListAndParams(`${baseUrl}/order-service/report/amountInfo/${params.id}/${params.weekStartDate}/${params.startToday()}`)
+  return getListAndParams(`${baseUrl}/order-service/report/order/amountInfo/${params.id}/${params.weekStartDate}/${params.startToday()}`)
 }
 
 // 本周总订单
 export const getRerportOrderCountInfo = (params: { id: string; weekStartDate: string; startToday: Function }) => {
-  return getListAndParams(`${baseUrl}/order-service/report/orderCountInfo/${params.id}/${params.weekStartDate}/${params.startToday()}`)
+  return getListAndParams(`${baseUrl}/order-service/report/order/orderCountInfo/${params.id}/${params.weekStartDate}/${params.startToday()}`)
 }
 
 // 折线图
 export const getReportCollectReport = (params: { id: string; dateArr: Array<string> }) => {
-  return getListAndParams(`${baseUrl}/order-service/report/collectReport/${params.id}/${params.dateArr[0]}/${params.dateArr[1]}`)
+  return getListAndParams(`${baseUrl}/order-service/report/order/collectReport/${params.id}/${params.dateArr[0]}/${params.dateArr[1]}`)
 }
 
 // 首页展示列表的接口
 export const getRepostTop12Collect = (id: string) => {
-  return getListAndParams(`${baseUrl}/order-service/report/top12Collect/${id}`)
+  return getListAndParams(`${baseUrl}/order-service/report/order/top12Collect/${id}`)
 }
 
 // 首页跳转过来列表页的接口
