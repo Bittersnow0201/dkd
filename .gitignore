@@ -38,3 +38,6 @@ third-party/nacos/work/
 
 # nemu安卓模拟器完整目录
 emulator/nemu/
+
+# MQTT Paho 客户端本地持久化目录（order_service 启动残留）
+order_service_*-tcp*/
