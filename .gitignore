@@ -41,3 +41,6 @@ emulator/nemu/
 
 # MQTT Paho 客户端本地持久化目录（order_service 启动残留）
 order_service_*-tcp*/
+
+# Maven -X 调试日志（可能含环境变量密钥，勿提交）
+compile-debug*.txt
